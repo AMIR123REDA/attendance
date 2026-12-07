@@ -82,7 +82,7 @@ body:not(.admin) .adm{display:none!important}
 </head>
 <body>
 <header><h1><b>حضور</b> وانصراف</h1>
-<nav><a href="#scan">تسجيل</a><a href="#today">اليوم</a><a href="#staff">العاملين</a><a href="#cards">الكروت</a><a href="#report">التقرير</a><a href="#payroll" class="adm">المرتبات</a><a href="#settings">الإعدادات</a></nav><span id="net">…</span><span id="who"></span><button id="langBtn" style="min-height:34px;padding:2px 12px;font-size:13px">EN</button></header>
+<nav><a href="#scan">تسجيل</a><a href="#today">اليوم</a><a href="#staff">العاملين</a><a href="#cards">الكروت</a><a href="#report">التقرير</a><a href="#payroll" class="adm">المرتبات</a><a href="#left">المقالين</a><a href="#settings">الإعدادات</a></nav><span id="net">…</span><span id="who"></span><button id="langBtn" style="min-height:34px;padding:2px 12px;font-size:13px">EN</button></header>
 <main>
 <section id="v-scan">
  <div class="scan">
@@ -124,6 +124,11 @@ body:not(.admin) .adm{display:none!important}
  <div class="stats" id="rstats"></div>
  <div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th>الكود</th><th>أيام حضور</th><th>أيام تأخير</th><th>بدون انصراف</th><th>إجمالي الساعات</th></tr></thead><tbody id="rbody"></tbody></table></div>
 </section>
+<section id="v-left">
+ <h2>المقالين</h2><p class="sub">العمال اللي سابوا الشغل (استقالة أو إقالة). مش بيظهروا في التسجيل ولا اليوم ولا الكروت، وحضورهم القديم محفوظ. ومرتب آخر شهر ليهم بيتحسب لحد يوم تركهم الشغل.</p>
+ <div class="tools"><input id="lq" placeholder="بحث بالاسم أو الكود" style="max-width:320px"></div>
+ <div class="scroll"><table class="stack"><thead><tr><th></th><th>الاسم</th><th>الكود</th><th>رقم البطاقة</th><th>تاريخ التعيين</th><th>تاريخ ترك الشغل</th><th>السبب</th><th class="adm"></th></tr></thead><tbody id="lbody"></tbody></table></div>
+</section>
 <section id="v-payroll">
  <h2>المرتبات</h2><p class="sub">الأساسي عن 30 يوم، فأجر اليوم = الأساسي ÷ 30. كل يوم غياب بيتخصم أجره من الأساسي. وكمان غياب يوم واحد يخصم نص الانتظام، ويومين أو أكتر يخصم الانتظام كله.</p>
  <div class="tools"><div><label>الشهر</label><input id="pm" type="month" style="width:180px"></div><button id="prun" class="pri">احسب</button><button id="pcsv">⬇ تنزيل Excel</button></div>
@@ -164,6 +169,11 @@ body:not(.admin) .adm{display:none!important}
  <div style="display:flex;gap:14px;align-items:center"><span id="dPh"></span>
   <div style="display:flex;flex-direction:column;gap:8px"><label class="btn">📷 صوّر / اختار صورة<input id="dFile" type="file" accept="image/*"></label><button id="dRmP" type="button">شيل الصورة</button></div></div>
  <label>الاسم<input id="dName"></label><label>رقم البطاقة (14 رقم)<input id="dNid" inputmode="numeric" maxlength="14"></label><label>الكود<input id="dCode" autocapitalize="characters" spellcheck="false" dir="ltr"></label><label>تاريخ التعيين<input id="dHire" type="date"></label><div class="row adm"><label>الأساسي<input id="dBasic" type="number" min="0" inputmode="decimal"></label><label>الانتظام<input id="dBonus" type="number" min="0" inputmode="decimal"></label></div>
+ <div class="adm" id="dLeftBox" style="border:1px dashed var(--ln);border-radius:10px;padding:10px">
+  <b>🚪 ترك الشغل (مقال)</b>
+  <div class="row" style="margin-top:6px"><label>تاريخ ترك الشغل<input id="dLeft" type="date"></label><label>السبب<select id="dLeftR"><option value="استقالة">استقالة</option><option value="إقالة">إقالة</option><option value="أخرى">أخرى</option></select></label></div>
+  <div class="row" style="margin-top:8px"><button id="dFire" type="button">🚪 مقال — نقله للمقالين</button><button id="dBack" type="button" hidden>↩ رجوع للشغل</button></div>
+ </div>
  <div class="row" style="justify-content:space-between"><button id="dDel" class="adm" style="flex:0">حذف</button><span class="row" style="flex:0;flex-wrap:nowrap"><button id="dX">إلغاء</button><button id="dOk" class="pri">حفظ</button></span></div>
 </div></div>
 <div class="dlg" id="udlg"><div>
@@ -2516,6 +2526,25 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const TR_PAIRS=[
+["العمال اللي سابوا الشغل (استقالة أو إقالة). مش بيظهروا في التسجيل ولا اليوم ولا الكروت، وحضورهم القديم محفوظ. ومرتب آخر شهر ليهم بيتحسب لحد يوم تركهم الشغل.","Employees who left (resigned or dismissed). They don't appear in check-in, today or cards; their old attendance is kept. Their last month's salary counts up to their leaving date."],
+["🚪 مقال — نقله للمقالين","🚪 Mark as left"],
+["متأكدة؟ اضغطي تاني","Sure? Press again"],
+["اختاري تاريخ ترك الشغل.","Choose the leaving date."],
+["يوم خارج مدة الشغل","days outside employment"],
+["اتنقل للمقالين.","moved to Resigned."],
+["رجع للشغل.","is back at work."],
+["↩ رجوع للشغل","↩ Back to work"],
+["تعديل / رجوع","Edit / restore"],
+["مفيش مقالين.","No resigned employees."],
+["تاريخ ترك الشغل","Leaving date"],
+["ترك الشغل (مقال)","Leaving work"],
+["مقال من","left on"],
+["المقالين","Resigned"],
+["استقالة","Resigned"],
+["إقالة","Dismissed"],
+["أخرى","Other"],
+["السبب","Reason"],
+["مقال","Left"],
 ["الأساسي عن 30 يوم، فأجر اليوم = الأساسي ÷ 30. كل يوم غياب بيتخصم أجره من الأساسي. وكمان غياب يوم واحد يخصم نص الانتظام، ويومين أو أكتر يخصم الانتظام كله.","Basic salary covers 30 days, so day rate = basic ÷ 30. Each absent day deducts one day rate from basic. Also: 1 absent day deducts half the attendance bonus, 2+ days deduct the full bonus."],
 ["، والباقي اختياري: رقم البطاقة، تاريخ التعيين، الأساسي، الانتظام. اللي كوده موجود بيتحدّث، واللي جديد بيتضاف.",", the rest is optional: National ID, Hire date, Basic, Bonus. Existing codes are updated, new ones are added."],
 ["افتحي كاميرا الموبايل التاني على الكود ده (أو ابعتيله اللينك)، وهيتربط لوحده. الموبايل ده مش هيشوف المرتبات.","Point the other phone's camera at this code (or send it the link) and it connects automatically. Users still need to log in."],
@@ -2781,6 +2810,7 @@ const getAll=()=>new Promise((ok,no)=>{const out={};const t=idb.transaction('kv'
 let staff=[],cfg={start:'08:00',grace:10},days={};
 const byCode=c=>{c=String(c).trim().toUpperCase();return staff.find(e=>String(e.code).toUpperCase()===c)};
 function nextCode(extra){const nums=[...staff.map(e=>e.code),...(extra||[])].map(c=>String(c).toUpperCase().match(/^(\d+)T$/)).filter(Boolean).map(m=>+m[1]);return ((nums.length?Math.max(...nums):0)+1)+'T'}
+const active=()=>sorted().filter(e=>!e.left);
 const sorted=()=>[...staff].sort((a,b)=>a.code.localeCompare(b.code,'en',{numeric:true}));
 const saveStaff=()=>put('staff',staff), saveDay=k=>put('day:'+k,days[k]);
 /* ---------- online (Google Sheet) ---------- */
@@ -2795,7 +2825,7 @@ async function api(action,data={}){if(!API||!KEY){const e=new Error('noapi');e.c
  if('admin' in j)setAdmin(j.admin);
  if(j.err==='auth'){logout(true)}
  if(!j.ok){const e=new Error(j.err||'err');e.code=j.err||'err';throw e}return j}
-const normS=s=>({...s,code:String(s.code).trim(),name:String(s.name||'').trim(),nid:String(s.nid||''),hire:String(s.hire||'').slice(0,10),photo:String(s.photo||'')});
+const normS=s=>({...s,code:String(s.code).trim(),name:String(s.name||'').trim(),nid:String(s.nid||''),hire:String(s.hire||'').slice(0,10),left:String(s.left||'').slice(0,10),left_reason:String(s.left_reason||''),photo:String(s.photo||'')});
 const normR=a=>{const r={};if(a.in)r.in=+a.in;if(a.out)r.out=+a.out;if(a.leave)r.leave=true;if(a.note)r.note=a.note;if(a.manual)r.manual=true;return r};
 async function send(action,data){try{return await api(action,data)}catch(e){if(e.code==='net'||e.code==='noapi'){outbox.push({action,data});put('outbox',outbox);setNet('bad','مش متصل');return null}throw e}}
 async function flush(){while(outbox.length){const op=outbox[0];try{const j=await api(op.action,op.data);if(op.action==='punch'&&j.rec){(days[j.date]=days[j.date]||{})[op.data.code]=normR(j.rec);saveDay(j.date)}}catch(e){if(e.code==='net')throw e}outbox.shift();put('outbox',outbox)}}
@@ -2816,9 +2846,9 @@ async function sync(full,from){
 const photo=(e,cls,extra='')=>e&&e.photo?`<img class="${cls}" ${extra} src="${esc(e.photo)}" alt="">`:`<span class="${cls}" ${extra}>${esc((e?.name||'?').trim()[0])}</span>`;
 
 /* ---------- views ---------- */
-const views=['scan','today','staff','cards','report','payroll','settings'];
+const views=['scan','today','staff','cards','report','payroll','left','settings'];
 function route(){let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'scan';if(v==='payroll'&&!isAdmin){v='scan';history.replaceState(null,'',location.pathname+'#scan')}views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));if(v!=='scan')stopCam();if(v==='cards')renderCards();if(v==='settings')renderSettings();if(v==='payroll')runPayroll()}
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));if(v!=='scan')stopCam();if(v==='cards')renderCards();if(v==='settings')renderSettings();if(v==='left')renderLeft();if(v==='payroll')runPayroll()}
 addEventListener('hashchange',route);
 function late(r){if(!r?.in)return false;const[h,m]=(cfg.start||'08:00').split(':').map(Number);const d=new Date(r.in);return d.getHours()*60+d.getMinutes()>h*60+m+(+cfg.grace||0)}
 let tf='all';
@@ -2830,12 +2860,12 @@ function statusOf(r,k){const isToday=k===dkey(new Date());
 const SL={in:'موجود',out:'انصرف',lv:'إجازة',miss:'لم يحضر',wait:'لسه الميعاد'};
 function viewDay(){return $('#tday').value||dkey(new Date())}
 function alertHtml(){const k=dkey(new Date()),recs=days[k]||{};const n=new Date();if(n.getHours()*60+n.getMinutes()<=startMin())return'';
- const miss=sorted().filter(e=>(!e.hire||e.hire<=k)&&statusOf(recs[e.code],k)==='miss');if(!miss.length)return'';
+ const miss=active().filter(e=>(!e.hire||e.hire<=k)&&statusOf(recs[e.code],k)==='miss');if(!miss.length)return'';
  return `<div class="alert"><b>⚠ تنبيه: ${miss.length} لسه ماجوش</b> — عدّى ميعاد ${esc(cfg.start)} + ${+cfg.grace||0} دقيقة سماح. اضغطي على الاسم لتسجيل إجازة أو حضور يدوي.<div class="names">${miss.map(e=>`<button data-man="${esc(e.code)}">${esc(e.name)}</button>`).join('')}</div></div>`}
 function renderToday(){
  const k=viewDay(),recs=days[k]||{},isToday=k===dkey(new Date());
  $('#todayT').textContent=(isToday?'النهارده — ':'')+new Date(k+'T12:00').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const list=sorted().filter(e=>!e.hire||e.hire<=k).map(e=>{const r=recs[e.code]||{};return{e,r,s:statusOf(recs[e.code],k),lt:late(r)}});
+ const list=sorted().filter(e=>(!e.hire||e.hire<=k)&&(!e.left||e.left>=k)).map(e=>{const r=recs[e.code]||{};return{e,r,s:statusOf(recs[e.code],k),lt:late(r)}});
  const cnt={all:list.length,here:0,late:0,miss:0,lv:0,out:0};
  for(const x of list){if(x.s==='in'||x.s==='out')cnt.here++;if(x.lt)cnt.late++;if(x.s==='miss'||x.s==='wait')cnt.miss++;if(x.s==='lv')cnt.lv++;if(x.s==='out')cnt.out++}
  const F=[['all','الكل'],['here','حضروا'],['late','متأخرين'],['miss','ماجوش'],['lv','إجازة'],['out','انصرفوا']];
@@ -2848,11 +2878,11 @@ function renderToday(){
  $('#recent').innerHTML=rec.length?`<table><tbody>${rec.map(({c,r})=>{const e=byCode(c);return `<tr><td style="width:52px">${photo(e,'th')}</td><td>${esc(e?.name||c)}</td><td><span class="tag ${r.out?'out':'in'}">${r.out?'انصراف':'حضور'}</span></td><td class="n">${hm(r.out||r.in)}</td></tr>`}).join('')}</tbody></table>`:'<p class="sub">لسه مفيش تسجيلات النهارده.</p>';
 }
 function renderStaff(){const q=$('#q').value.trim();
- $('#sbody').innerHTML=sorted().filter(e=>!q||e.name.includes(q)||e.code.includes(q)).map(e=>`<tr><td>${photo(e,'th')}</td><td>${esc(e.name)}</td><td class="n">${esc(e.code)}</td><td class="n">${esc(e.nid||'')}</td><td class="n">${esc(e.hire||'')}</td><td class="n adm">${money(basicOf(e))}</td><td class="n adm">${money(bonusOf(e))}</td><td><button data-ed="${esc(e.code)}">${e.photo?'تعديل':'+ صورة'}</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub">مفيش نتائج.</td></tr>'}
+ $('#sbody').innerHTML=active().filter(e=>!q||e.name.includes(q)||e.code.includes(q)).map(e=>`<tr><td>${photo(e,'th')}</td><td>${esc(e.name)}</td><td class="n">${esc(e.code)}</td><td class="n">${esc(e.nid||'')}</td><td class="n">${esc(e.hire||'')}</td><td class="n adm">${money(basicOf(e))}</td><td class="n adm">${money(bonusOf(e))}</td><td><button data-ed="${esc(e.code)}">${e.photo?'تعديل':'+ صورة'}</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub">مفيش نتائج.</td></tr>'}
 const barcodeSvg=code=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');try{JsBarcode(s,String(code),{format:'CODE128',height:46,width:2,fontSize:14,margin:4})}catch(_){return ''}return s.outerHTML};
 const qrSvg=code=>{try{const q=qrcode(0,'M');q.addData(String(code));q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true})}catch(_){return ''}};
-function renderCards(){$('#cardsBox').innerHTML=sorted().map(e=>`<div class="card"><div class="top"><span>كارت حضور</span><b>${esc(e.code)}</b></div>${photo(e,'p')}<div><div class="cn">${esc(e.name)}</div><div class="cc">كود ${esc(e.code)}</div><div style="display:flex;gap:6px;align-items:center"><div style="flex:1">${barcodeSvg(e.code)}</div><div style="width:74px;flex:none">${qrSvg(e.code)}</div></div></div></div>`).join('')}
-const renderAll=()=>{renderToday();renderStaff();if($('#v-cards').classList.contains('on'))renderCards()};
+function renderCards(){$('#cardsBox').innerHTML=active().map(e=>`<div class="card"><div class="top"><span>كارت حضور</span><b>${esc(e.code)}</b></div>${photo(e,'p')}<div><div class="cn">${esc(e.name)}</div><div class="cc">كود ${esc(e.code)}</div><div style="display:flex;gap:6px;align-items:center"><div style="flex:1">${barcodeSvg(e.code)}</div><div style="width:74px;flex:none">${qrSvg(e.code)}</div></div></div></div>`).join('')}
+const renderAll=()=>{renderToday();renderStaff();if($('#v-left').classList.contains('on'))renderLeft();if($('#v-cards').classList.contains('on'))renderCards()};
 
 /* ---------- marking ---------- */
 let ac;function beep(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.value=.15;o.start();o.stop(ac.currentTime+.15)}catch(_){}}
@@ -2863,6 +2893,7 @@ function showErr(m){const b=$('#res');b.className='res empty';b.textContent=m;be
 async function mark(raw,force){
  const code=String(raw||'').trim().replace(/\s+/g,'').toUpperCase();if(!code)return;
  const e=byCode(code);if(!e){showErr('الكود '+code+' مش موجود في العاملين.');return}
+ if(e.left){showErr(e.name+' — مقال من '+e.left+'.');return}
  const k=dkey(new Date()),now=Date.now();days[k]=days[k]||{};const r=days[k][code]||{};
  let f;
  if(!r.in)f='in';
@@ -2931,7 +2962,7 @@ $('#manual').onsubmit=ev=>{ev.preventDefault();mark($('#code').value);$('#code')
 const toT=ms=>{if(!ms)return'';const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const fromT=(k,v)=>{if(!v)return null;const[h,m]=v.split(':').map(Number);const d=new Date(k+'T00:00');d.setHours(h,m,0,0);return d.getTime()};
 function fillMan(){const k=$('#mDay').value,c=$('#mEmp').value,r=(days[k]||{})[c]||{};$('#mIn').value=toT(r.in);$('#mOut').value=toT(r.out);$('#mLeave').checked=!!r.leave;$('#mNote').value=r.note||'';$('#mTimes').style.opacity=r.leave?.4:1}
-function openMan(code){$('#mEmp').innerHTML=sorted().map(e=>`<option value="${esc(e.code)}">${esc(e.code)} — ${esc(e.name)}</option>`).join('');
+function openMan(code){$('#mEmp').innerHTML=sorted().filter(e=>!e.left||e.code===code).map(e=>`<option value="${esc(e.code)}">${esc(e.code)} — ${esc(e.name)}</option>`).join('');
  if(code)$('#mEmp').value=code;$('#mDay').value=viewDay();fillMan();$('#mdlg').classList.add('on')}
 $('#mEmp').onchange=fillMan;$('#mDay').onchange=fillMan;
 $('#mLeave').onchange=()=>{$('#mTimes').style.opacity=$('#mLeave').checked?.4:1};
@@ -2959,7 +2990,8 @@ let ed=null,np;
 function setDlgPh(e){$('#dPh').outerHTML=photo(e,'ph','id="dPh" style="width:96px;height:120px"')}
 function openDlg(code){ed=code?byCode(code):null;np=ed?.photo||'';
  $('#dT').textContent=ed?'تعديل بيانات':'عامل جديد';$('#dName').value=ed?.name||'';$('#dNid').value=ed?.nid||'';$('#dHire').value=ed?.hire||'';$('#dBasic').value=basicOf(ed);$('#dBonus').value=bonusOf(ed);
- $('#dCode').value=ed?.code||nextCode();setDlgPh(ed);$('#dDel').hidden=!ed;$('#dlg').classList.add('on')}
+ $('#dCode').value=ed?.code||nextCode();setDlgPh(ed);$('#dDel').hidden=!ed;
+ $('#dLeftBox').hidden=!ed;$('#dLeft').value=ed?.left||dkey(new Date());$('#dLeftR').value=ed?.left_reason||'استقالة';$('#dFire').hidden=!!ed?.left;$('#dBack').hidden=!ed?.left;$('#dlg').classList.add('on')}
 const shrink=file=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,260/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);{let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>45000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)}};i.onerror=no;i.src=URL.createObjectURL(file)});
 $('#dFile').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{np=await shrink(f);setDlgPh({name:$('#dName').value,photo:np})}catch(_){toast('مقدرتش أفتح الصورة.')}};
 $('#dRmP').onclick=()=>{np='';setDlgPh({name:$('#dName').value})};
@@ -2990,14 +3022,15 @@ function runPayroll(){
  const m=$('#pm').value;if(!m){toast('اختار الشهر.');return false}
  const tk=dkey(new Date());const wd=Object.keys(days).filter(k=>k.startsWith(m)&&k<=tk&&Object.values(days[k]||{}).some(r=>r&&r.in)).sort();
  cfg.exc=cfg.exc||{};const exc=cfg.exc[m]||{};
- pay=sorted().map(e=>{const mine=wd.filter(k=>!e.hire||k>=e.hire);const pres=mine.filter(k=>days[k][e.code]?.in).length;const lv=mine.filter(k=>days[k][e.code]?.leave&&!days[k][e.code]?.in).length;
+ pay=sorted().filter(e=>!e.left||e.left>=m+'-01').map(e=>{const mine=wd.filter(k=>(!e.hire||k>=e.hire)&&(!e.left||k<=e.left));const pres=mine.filter(k=>days[k][e.code]?.in).length;const lv=mine.filter(k=>days[k][e.code]?.leave&&!days[k][e.code]?.in).length;
   const ex=Math.min(+exc[e.code]||0,mine.length-pres-lv);const ab=Math.max(0,mine.length-pres-lv-ex);const b=basicOf(e),r=bonusOf(e);
   const ded=ab>=2?r:ab===1?r/2:0,daily=b/30;
   let pre=0;if(e.hire&&e.hire.slice(0,7)===m)pre=Math.min(30,+e.hire.slice(8,10)-1);else if(e.hire&&e.hire.slice(0,7)>m)pre=30;
+  if(e.left&&e.left.slice(0,7)===m)pre=Math.min(30,pre+Math.max(0,30-+e.left.slice(8,10)));
   const absD=Math.min(b,Math.round((ab+pre)*daily*100)/100);
   return{e,work:mine.length,pres,lv,ex,ab,pre,b,daily,absD,r,ded,net:Math.round((b-absD+r-ded)*100)/100}});
  $('#pnote').textContent=wd.length?`أيام الشغل = الأيام اللي اتسجل فيها حضور لأي حد في الشهر (${wd.length} يوم). الأيام قبل تاريخ التعيين مش بتتحسب. أيام «الإجازة» المتسجلة من شاشة اليوم وخانة «إذن» مش بيتخصموا.`:'مفيش أي تسجيلات في الشهر ده.';
- $('#pbody').innerHTML=pay.map(x=>`<tr><td>${esc(x.e.name)}</td><td class="n">${esc(x.e.code)}</td><td class="n">${esc(x.e.nid||'')}</td><td class="n">${x.work}</td><td class="n">${x.pres}</td><td class="n">${x.lv||''}</td><td class="n">${x.ab?`<span class="tag ab">${x.ab}</span>`:'0'}</td><td><input data-ex="${esc(x.e.code)}" type="number" min="0" value="${x.ex||''}" style="width:64px;min-height:36px;padding:4px 6px"></td><td class="n">${money(x.b)}</td><td class="n">${money(x.daily)}</td><td class="n">${x.absD?money(x.absD):''}${x.pre?`<div class="sub" style="margin:0;font-size:12px">منها ${x.pre} يوم قبل التعيين</div>`:''}</td><td class="n">${money(x.r)}</td><td class="n">${x.ded?money(x.ded):''}</td><td class="n"><b>${money(x.net)}</b></td></tr>`).join('');
+ $('#pbody').innerHTML=pay.map(x=>`<tr><td>${esc(x.e.name)}${x.e.left?` <span class="tag ab">مقال ${esc(x.e.left)}</span>`:''}</td><td class="n">${esc(x.e.code)}</td><td class="n">${esc(x.e.nid||'')}</td><td class="n">${x.work}</td><td class="n">${x.pres}</td><td class="n">${x.lv||''}</td><td class="n">${x.ab?`<span class="tag ab">${x.ab}</span>`:'0'}</td><td><input data-ex="${esc(x.e.code)}" type="number" min="0" value="${x.ex||''}" style="width:64px;min-height:36px;padding:4px 6px"></td><td class="n">${money(x.b)}</td><td class="n">${money(x.daily)}</td><td class="n">${x.absD?money(x.absD):''}${x.pre?`<div class="sub" style="margin:0;font-size:12px">منها ${x.pre} يوم خارج مدة الشغل</div>`:''}</td><td class="n">${money(x.r)}</td><td class="n">${x.ded?money(x.ded):''}</td><td class="n"><b>${money(x.net)}</b></td></tr>`).join('');
  const sum=f=>pay.reduce((s,x)=>s+x[f],0);
  $('#pstats').innerHTML=`<div class="stat"><b>${money(sum('net'))}</b>إجمالي الصافي</div><div class="stat"><b>${money(sum('absD')+sum('ded'))}</b>إجمالي الخصومات</div><div class="stat"><b>${pay.filter(x=>x.ab===1).length}</b>خصم نص انتظام</div><div class="stat"><b>${pay.filter(x=>x.ab>=2).length}</b>خصم انتظام كامل</div>`;
  return true}
@@ -3025,18 +3058,28 @@ $('#dlA').onclick=()=>setTimeout(()=>$('#dlg2').classList.remove('on'),400);
 let rep=[];
 function runReport(){const f=$('#from').value,t=$('#to').value;if(!f||!t||f>t){toast('اختار فترة صحيحة.');return false}
  rep=Object.keys(days).filter(k=>k>=f&&k<=t).sort().map(k=>({date:k,recs:days[k]}));
- const agg=sorted().map(e=>{let d=0,l=0,n=0,h=0;for(const x of rep){const r=x.recs[e.code];if(r?.in){d++;if(late(r))l++;if(!r.out)n++;h+=hrs(r.in,r.out)}}return{e,d,l,n,h}});
+ const agg=sorted().filter(e=>!e.left||e.left>=$('#from').value).map(e=>{let d=0,l=0,n=0,h=0;for(const x of rep){const r=x.recs[e.code];if(r?.in){d++;if(late(r))l++;if(!r.out)n++;h+=hrs(r.in,r.out)}}return{e,d,l,n,h}});
  $('#rbody').innerHTML=agg.map(a=>`<tr><td>${esc(a.e.name)}</td><td class="n">${esc(a.e.code)}</td><td class="n">${a.d}</td><td class="n">${a.l||''}</td><td class="n">${a.n||''}</td><td class="n">${fmtH(a.h)}</td></tr>`).join('');
  $('#rstats').innerHTML=`<div class="stat"><b>${rep.length}</b>يوم فيه تسجيل</div><div class="stat"><b>${agg.reduce((s,a)=>s+a.d,0)}</b>يوم حضور إجمالي</div><div class="stat"><b>${agg.reduce((s,a)=>s+a.l,0)}</b>مرة تأخير</div>`;return true}
 $('#run').onclick=async()=>{const f=$('#from').value;const n=new Date();if(f&&f<dkey(new Date(n.getFullYear(),n.getMonth()-1,1))){toast('بيجيب البيانات القديمة…');await sync(true,f)}runReport()};
 $('#csv').onclick=()=>{if(!runReport())return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const rows=[['التاريخ','الكود','الاسم','حضور','انصراف','ساعات','متأخر']];
- for(const x of rep)for(const e of sorted()){const r=x.recs[e.code]||{};rows.push([x.date,e.code,e.name,hm(r.in),hm(r.out),fmtH(hrs(r.in,r.out)),late(r)?L('نعم','Yes'):(r.in?'':L('غائب','Absent'))])}
+ for(const x of rep)for(const e of sorted().filter(e=>!e.left||e.left>=x.date)){const r=x.recs[e.code]||{};rows.push([x.date,e.code,e.name,hm(r.in),hm(r.out),fmtH(hrs(r.in,r.out)),late(r)?L('نعم','Yes'):(r.in?'':L('غائب','Absent'))])}
  rows[0]=rows[0].map(trText);download(`${L('حضور','attendance')}-${$('#from').value}-${L('الى','to')}-${$('#to').value}.csv`,new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))};
 $('#bk').onclick=()=>download(`نسخة-حضور-${dkey(new Date())}.json`,new Blob([JSON.stringify({v:1,staff,cfg,days})],{type:'application/json'}));
 
 
 const loadCfg=()=>{$('#wstart').value=cfg.start||'08:00';$('#grace').value=cfg.grace??10};
+
+/* ---------- resigned ---------- */
+async function setLeft(left,reason){if(!ed)return;
+ try{await api('saveStaff',{staff:{code:ed.code,name:ed.name,left,left_reason:reason}});$('#dlg').classList.remove('on');toast(left?'🚪 '+ed.name+' اتنقل للمقالين.':'↩ '+ed.name+' رجع للشغل.');staffVer=-1;sync()}
+ catch(e){toast(e.code==='net'?'لازم نت.':'مشكلة: '+e.message)}}
+$('#dFire').onclick=()=>{const b=$('#dFire');if(!$('#dLeft').value){toast('اختاري تاريخ ترك الشغل.');return}if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='متأكدة؟ اضغطي تاني';return}b.dataset.c='';b.textContent='🚪 مقال — نقله للمقالين';setLeft($('#dLeft').value,$('#dLeftR').value)};
+$('#dBack').onclick=()=>setLeft('','');
+function renderLeft(){const q=$('#lq').value.trim();const L0=sorted().filter(e=>e.left&&(!q||e.name.includes(q)||e.code.includes(q))).sort((a,b)=>b.left.localeCompare(a.left));
+ $('#lbody').innerHTML=L0.map(e=>`<tr><td>${photo(e,'th')}</td><td>${esc(e.name)}</td><td class="n">${esc(e.code)}</td><td class="n">${esc(e.nid||'')}</td><td class="n">${esc(e.hire||'')}</td><td class="n">${esc(e.left)}</td><td><span class="tag ab">${esc(e.left_reason||'')}</span></td><td class="adm"><button data-ed="${esc(e.code)}">تعديل / رجوع</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub">مفيش مقالين.</td></tr>'}
+$('#lq').oninput=renderLeft;$('#lbody').onclick=ev=>{const b=ev.target.closest('[data-ed]');if(b)openDlg(b.dataset.ed)};
 
 /* ---------- settings ---------- */
 const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
