@@ -70,6 +70,11 @@ body:not(.admin) .adm{display:none!important}
 #login h1{font-size:30px;margin:0 0 4px}
 #who{font-size:13px;display:flex;align-items:center;gap:6px;white-space:nowrap}#who button{min-height:32px;padding:2px 10px;font-size:13px}
 .ulist td{padding:6px}
+.frm{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px 12px;align-items:center}.frm input{min-height:40px}
+.it input,.it select{min-height:38px;padding:4px 8px;font-size:15px}.it td{padding:4px}
+.pin{width:78px;min-height:34px!important;padding:3px 6px!important;font-size:14px!important}
+.tr-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid var(--ln)}.tr-row input[type=checkbox]{width:22px;min-height:22px}.tr-row .grow{flex:1}
+.tag.sew{background:color-mix(in srgb,#7c3aed 15%,transparent);color:#7c3aed}
 #net{font-size:13px;padding:4px 10px;border-radius:20px;background:var(--pl);white-space:nowrap}#net.ok{color:var(--in)}#net.bad{color:var(--out)}
 .box h3{margin:0 0 8px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .qr svg{width:220px;height:220px;background:#fff;padding:8px;border-radius:8px}
@@ -82,7 +87,7 @@ body:not(.admin) .adm{display:none!important}
 </head>
 <body>
 <header><h1><b>حضور</b> وانصراف</h1>
-<nav><a href="#scan">تسجيل</a><a href="#today">اليوم</a><a href="#staff">العاملين</a><a href="#cards">الكروت</a><a href="#report">التقرير</a><a href="#payroll" class="adm">المرتبات</a><a href="#left">المقالين</a><a href="#settings">الإعدادات</a></nav><span id="net">…</span><span id="who"></span><button id="langBtn" style="min-height:34px;padding:2px 12px;font-size:13px">EN</button></header>
+<nav><a href="#scan">تسجيل</a><a href="#today">اليوم</a><a href="#staff">العاملين</a><a href="#cards">الكروت</a><a href="#report">التقرير</a><a href="#payroll" class="adm">المرتبات</a><a href="#policy" class="adm">سياسة المرتبات</a><a href="#transfer" class="adm">التحويل</a><a href="#left">المقالين</a><a href="#settings">الإعدادات</a></nav><span id="net">…</span><span id="who"></span><button id="langBtn" style="min-height:34px;padding:2px 12px;font-size:13px">EN</button></header>
 <main>
 <section id="v-scan">
  <div class="scan">
@@ -129,12 +134,43 @@ body:not(.admin) .adm{display:none!important}
  <div class="tools"><input id="lq" placeholder="بحث بالاسم أو الكود" style="max-width:320px"></div>
  <div class="scroll"><table class="stack"><thead><tr><th></th><th>الاسم</th><th>الكود</th><th>رقم البطاقة</th><th>تاريخ التعيين</th><th>تاريخ ترك الشغل</th><th>السبب</th><th class="adm"></th></tr></thead><tbody id="lbody"></tbody></table></div>
 </section>
+<section id="v-policy">
+ <h2>سياسة المرتبات</h2><p class="sub">من هنا بتغيري قواعد حساب المرتب، وبتضيفي البنود اللي عايزاها (بدلات، حوافز، سلف، جزاءات…). أي تغيير بيتطبق على شاشة المرتبات على طول بعد الحفظ.</p>
+ <div class="grid2">
+  <div class="box" style="margin:0"><h3>القواعد الأساسية</h3><div class="frm">
+   <span>الأساسي الافتراضي (جنيه)</span><input id="pBasic" type="number" min="0">
+   <span>الانتظام الافتراضي (جنيه)</span><input id="pBonus" type="number" min="0">
+   <span>الشهر بيبدأ يوم (والنهاية اليوم اللي قبله في الشهر اللي بعده)</span><input id="pStart" type="number" min="1" max="28">
+   <span>الأساسي محسوب على كام يوم</span><input id="pDays" type="number" min="1" max="31">
+   <span>خصم أجر يوم عن كل يوم غياب</span><input id="pAbs" type="checkbox" style="width:24px">
+   <span>الغياب اللي يخصم نص الانتظام (من كام يوم)</span><input id="pHalf" type="number" min="0">
+   <span>الغياب اللي يخصم الانتظام كله (من كام يوم)</span><input id="pFull" type="number" min="0">
+   <span>خصم كل مرة تأخير (جنيه، 0 = مفيش)</span><input id="pLate" type="number" min="0">
+  </div></div>
+  <div class="box" style="margin:0"><h3>ملخص السياسة الحالية</h3><div id="polSum" class="sub" style="margin:0"></div></div>
+ </div>
+ <div class="box"><h3>البنود الإضافية</h3><p class="sub" style="margin:0 0 8px">كل بند بيظهر عمود في شاشة المرتبات، وتقدري تغيّري قيمته لأي عامل في أي شهر من هناك.</p>
+  <div class="scroll"><table class="it"><thead><tr><th>اسم البند</th><th>النوع</th><th>طريقة الحساب</th><th>القيمة</th><th>شغال</th><th></th></tr></thead><tbody id="itBody"></tbody></table></div>
+  <div class="row" style="max-width:260px;margin-top:8px"><button id="itAdd">+ بند جديد</button></div></div>
+ <div class="row" style="max-width:300px;margin-top:14px"><button id="polSave" class="pri">💾 حفظ السياسة</button></div>
+</section>
+<section id="v-transfer">
+ <h2>تحويل عمال التدريب لعمال حياكة</h2><p class="sub">العامل المحوّل بيفضل ظاهر وبيسجل حضور عادي، بس مالوش مرتب تدريب عن شهر المرتب اللي اتحوّل فيه ولا اللي بعده.</p>
+ <div class="grid2">
+  <div class="box" style="margin:0"><h3>عمال التدريب (<span id="trN">0</span>)</h3>
+   <div class="tools"><input id="trQ" placeholder="بحث بالاسم أو الكود" style="max-width:220px"><div><label>تاريخ التحويل</label><input id="trDate" type="date" style="width:170px"></div></div>
+   <label class="tr-row" style="border:0"><input type="checkbox" id="trAll"> تحديد الكل</label>
+   <div class="prev" id="trList"></div>
+   <button id="trGo" class="pri">➡ تحويل المحددين لعمال حياكة</button></div>
+  <div class="box" style="margin:0"><h3>عمال الحياكة (<span id="swN">0</span>)</h3><div class="prev" id="swList"></div></div>
+ </div>
+</section>
 <section id="v-payroll">
- <h2>المرتبات</h2><p class="sub">الأساسي عن 30 يوم، فأجر اليوم = الأساسي ÷ 30. كل يوم غياب بيتخصم أجره من الأساسي. وكمان غياب يوم واحد يخصم نص الانتظام، ويومين أو أكتر يخصم الانتظام كله.</p>
+ <h2>المرتبات</h2><p class="sub">الحساب ماشي على <a href="#policy">سياسة المرتبات</a>. خانة «إذن» والبنود الإضافية تقدري تعدّليها لكل عامل، والحفظ بيحصل لوحده.</p>
  <div class="tools"><div><label>الشهر</label><input id="pm" type="month" style="width:180px"></div><button id="prun" class="pri">احسب</button><button id="pcsv">⬇ تنزيل Excel</button></div>
  <p class="sub" id="pnote"></p>
  <div class="stats" id="pstats"></div>
- <div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th>الكود</th><th>رقم البطاقة</th><th>أيام الشغل</th><th>أيام حضور</th><th>إجازة</th><th>غياب</th><th>إذن</th><th>الأساسي</th><th>أجر اليوم</th><th>خصم الغياب</th><th>الانتظام</th><th>خصم الانتظام</th><th>الصافي</th></tr></thead><tbody id="pbody"></tbody></table></div>
+ <div class="scroll"><table class="stack"><thead id="phead"></thead><tbody id="pbody"></tbody></table></div>
 </section>
 <section id="v-settings">
  <h2>الإعدادات</h2><p class="sub">السيستم متوصل بشيت Google، فأي تسجيل من أي موبايل بيظهر على كل الأجهزة خلال ثواني.</p>
@@ -2526,6 +2562,87 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const TR_PAIRS=[
+["العامل المحوّل بيفضل ظاهر وبيسجل حضور عادي، بس مالوش مرتب تدريب عن شهر المرتب اللي اتحوّل فيه ولا اللي بعده.","Transferred workers stay visible and keep checking in, but get no training salary for the payroll month they were transferred in, or after."],
+["العامل اللي يتحوّل لحياكة في أي يوم من الفترة مالوش مرتب تدريب عن الفترة دي.","A worker transferred to sewing on any day of the period gets no training salary for that period."],
+["الشهر بيبدأ يوم (والنهاية اليوم اللي قبله في الشهر اللي بعده)","Payroll month starts on day (ends the day before, next month)"],
+["— بدون مرتب تدريب للفترة دي (حضور الفترة:","— no training salary for this period (attendance:"],
+["مفيش أي تسجيلات في الفترة دي.","No records in this period."],
+["محوّل لعمال الحياكة يوم","Transferred to sewing on"],
+["في الشهر اللي بعده","of the next month"],
+["فترة المرتب: من","Payroll period: from"],
+["شهر المرتب من يوم","Payroll month runs from day"],
+["آخر الشهر","end of month"],
+["لحد يوم","to day"],
+["لحد","to"],
+["الحساب ماشي على","Calculated using the"],
+[". خانة «إذن» والبنود الإضافية تقدري تعدّليها لكل عامل، والحفظ بيحصل لوحده.",". You can edit “Excused” and extra items per employee; changes save automatically."],
+["من هنا بتغيري قواعد حساب المرتب، وبتضيفي البنود اللي عايزاها (بدلات، حوافز، سلف، جزاءات…). أي تغيير بيتطبق على شاشة المرتبات على طول بعد الحفظ.","Change the salary rules here and add your own items (allowances, incentives, advances, penalties…). Changes apply to Payroll right after saving."],
+["كل بند بيظهر عمود في شاشة المرتبات، وتقدري تغيّري قيمته لأي عامل في أي شهر من هناك.","Each item becomes a column in Payroll, where you can change its value for any employee in any month."],
+["العامل المحوّل بيفضل ظاهر وبيسجل حضور عادي، بس مش بيتصرفله مرتب تدريب من تاريخ التحويل. ولو اتحوّل في نص الشهر، بياخد مرتب التدريب لحد اليوم اللي قبل التحويل.","Transferred workers stay visible and keep checking in, but get no training salary from the transfer date. If transferred mid-month, they're paid training salary until the day before."],
+["أيام خصم الانتظام كله لازم تكون أكبر من أو تساوي أيام نص الانتظام.","Full-bonus days must be greater than or equal to half-bonus days."],
+["الغياب اللي يخصم الانتظام كله (من كام يوم)","Absence days that cancel the full bonus"],
+["الغياب اللي يخصم نص الانتظام (من كام يوم)","Absence days that cancel half the bonus"],
+["— بدون مرتب تدريب (حضور الشهر:","— no training salary (attendance this month:"],
+["خصم كل مرة تأخير (جنيه، 0 = مفيش)","Deduction per late arrival (EGP, 0 = none)"],
+["تحويل عمال التدريب لعمال حياكة","Transfer trainees to sewing workers"],
+["خصم أجر يوم عن كل يوم غياب","Deduct a day's pay per absent day"],
+["كل يوم غياب بيتخصم أجره من الأساسي.","Each absent day deducts a day's pay from basic."],
+["الغياب مش بيتخصم من الأساسي.","Absence is not deducted from basic."],
+["تحويل المحددين لعمال حياكة","Transfer selected to sewing"],
+["مفيش بنود. اضغطي «+ بند جديد».","No items. Press “+ New item”."],
+["محوّل لعمال الحياكة من","Transferred to sewing on"],
+["محوّل لحياكة (بدون مرتب)","Transferred (no salary)"],
+["الأساسي محسوب على كام يوم","Basic covers how many days"],
+["حددي العمال اللي هيتحولوا.","Select the workers to transfer."],
+["اختاري تاريخ التحويل.","Choose the transfer date."],
+["لعمال الحياكة.","to sewing workers."],
+["رجع لعمال التدريب.","Back to trainees."],
+["الأساسي الافتراضي (جنيه)","Default basic (EGP)"],
+["الانتظام الافتراضي (جنيه)","Default bonus (EGP)"],
+["ملخص السياسة الحالية","Current policy summary"],
+["مثلاً: بدل مواصلات","e.g. transport allowance"],
+["مبلغ × أيام الحضور","Amount × days present"],
+["نسبة % من الأساسي","% of basic"],
+["مبلغ ثابت في الشهر","Fixed monthly amount"],
+["مفيش خصم على التأخير.","No late deduction."],
+["كل مرة تأخير = خصم","Each late arrival deducts"],
+["الأساسي الافتراضي","Default basic"],
+["لسه محدش اتحوّل.","Nobody transferred yet."],
+["مفيش عمال تدريب.","No trainees."],
+["اتحفظت السياسة.","Policy saved."],
+["رجوع للتدريب","Back to training"],
+["القواعد الأساسية","Basic rules"],
+["البنود الإضافية","Extra items"],
+["سياسة المرتبات","Salary policy"],
+["إجمالي الإضافات","Total additions"],
+["خصم التأخير","Late deduction"],
+["تاريخ التحويل","Transfer date"],
+["عمال التدريب","Trainees"],
+["عمال الحياكة","Sewing workers"],
+["طريقة الحساب","Calculation"],
+["حفظ السياسة","Save policy"],
+["تحديد الكل","Select all"],
+["أجر اليوم = الأساسي ÷","Day rate = basic ÷"],
+["اسم البند","Item name"],
+["بند جديد","New item"],
+["المجموعة","Group"],
+["اتحوّل","transferred"],
+["التحويل","Transfer"],
+["والانتظام","and bonus"],
+["إضافة +","Addition +"],
+["خصم −","Deduction −"],
+["إضافة:","Addition:"],
+["إضافة","Addition"],
+["خصم:","Deduction:"],
+["تأخير","Late"],
+["تدريب","Training"],
+["حياكة","Sewing"],
+["القيمة","Value"],
+["النوع","Type"],
+["متأكدة؟","Sure?"],
+["جنيه.","EGP."],
+["جنيه","EGP"],
+["خصم","Deduction"],
 ["العمال اللي سابوا الشغل (استقالة أو إقالة). مش بيظهروا في التسجيل ولا اليوم ولا الكروت، وحضورهم القديم محفوظ. ومرتب آخر شهر ليهم بيتحسب لحد يوم تركهم الشغل.","Employees who left (resigned or dismissed). They don't appear in check-in, today or cards; their old attendance is kept. Their last month's salary counts up to their leaving date."],
 ["🚪 مقال — نقله للمقالين","🚪 Mark as left"],
 ["متأكدة؟ اضغطي تاني","Sure? Press again"],
@@ -2558,7 +2675,7 @@ const TR_PAIRS=[
 ["اختاري اليوم، واضغطي «تعديل» قدام أي حد لتسجيل حضور أو انصراف يدوي أو إجازة.","Pick a day and press “Edit” next to anyone to record manual check-in/out or leave."],
 ["مقدرتش أقرا الباركود. قرّب وخلي الكارت واضح ومنور، أو اكتب الكود.","Couldn't read the barcode. Move closer with good light, or type the code."],
 ["حطي الكارت جوه المربع الأصفر على بُعد 15–25 سم، وفي مكان منوّر.","Hold the card inside the yellow box, 15–25 cm away, in good light."],
-["أيام الشغل = الأيام اللي اتسجل فيها حضور لأي حد في الشهر (","Working days = days anyone checked in this month ("],
+["أيام الشغل = الأيام اللي اتسجل فيها حضور لأي حد في الفترة (","Working days = days anyone checked in during the period ("],
 ["دقيقة سماح. اضغطي على الاسم لتسجيل إجازة أو حضور يدوي.","min grace. Tap a name to record leave or a manual check-in."],
 ["البيانات محفوظة في شيت Google. ده ملف إضافي للاحتياط.","Data is stored in the Google Sheet. This is an extra backup file."],
 ["صورة العاملة ووقت الحضور أو الانصراف هيظهروا هنا.","The employee's photo and check-in/out time will appear here."],
@@ -2825,14 +2942,14 @@ async function api(action,data={}){if(!API||!KEY){const e=new Error('noapi');e.c
  if('admin' in j)setAdmin(j.admin);
  if(j.err==='auth'){logout(true)}
  if(!j.ok){const e=new Error(j.err||'err');e.code=j.err||'err';throw e}return j}
-const normS=s=>({...s,code:String(s.code).trim(),name:String(s.name||'').trim(),nid:String(s.nid||''),hire:String(s.hire||'').slice(0,10),left:String(s.left||'').slice(0,10),left_reason:String(s.left_reason||''),photo:String(s.photo||'')});
+const normS=s=>({...s,code:String(s.code).trim(),name:String(s.name||'').trim(),nid:String(s.nid||''),hire:String(s.hire||'').slice(0,10),left:String(s.left||'').slice(0,10),left_reason:String(s.left_reason||''),grp:String(s.grp||''),moved:String(s.moved||'').slice(0,10),photo:String(s.photo||'')});
 const normR=a=>{const r={};if(a.in)r.in=+a.in;if(a.out)r.out=+a.out;if(a.leave)r.leave=true;if(a.note)r.note=a.note;if(a.manual)r.manual=true;return r};
 async function send(action,data){try{return await api(action,data)}catch(e){if(e.code==='net'||e.code==='noapi'){outbox.push({action,data});put('outbox',outbox);setNet('bad','مش متصل');return null}throw e}}
 async function flush(){while(outbox.length){const op=outbox[0];try{const j=await api(op.action,op.data);if(op.action==='punch'&&j.rec){(days[j.date]=days[j.date]||{})[op.data.code]=normR(j.rec);saveDay(j.date)}}catch(e){if(e.code==='net')throw e}outbox.shift();put('outbox',outbox)}}
 async function sync(full,from){
  if(!API||!KEY||!TOKEN||syncing)return;syncing=true;
  try{await flush();
-  const n=new Date();from=from||dkey(new Date(n.getFullYear(),n.getMonth()-1,1));
+  const n=new Date();from=from||dkey(new Date(n.getFullYear(),n.getMonth()-2,1));
   const j=await api('sync',{since:full?0:lastSync,from});const touched=new Set();
   for(const a of j.att){(days[a.date]=days[a.date]||{});if(a.del)delete days[a.date][a.code];else days[a.date][a.code]=normR(a);lastSync=Math.max(lastSync,a.updated||0);touched.add(a.date)}
   for(const k of touched)saveDay(k);
@@ -2846,9 +2963,9 @@ async function sync(full,from){
 const photo=(e,cls,extra='')=>e&&e.photo?`<img class="${cls}" ${extra} src="${esc(e.photo)}" alt="">`:`<span class="${cls}" ${extra}>${esc((e?.name||'?').trim()[0])}</span>`;
 
 /* ---------- views ---------- */
-const views=['scan','today','staff','cards','report','payroll','left','settings'];
-function route(){let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'scan';if(v==='payroll'&&!isAdmin){v='scan';history.replaceState(null,'',location.pathname+'#scan')}views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));if(v!=='scan')stopCam();if(v==='cards')renderCards();if(v==='settings')renderSettings();if(v==='left')renderLeft();if(v==='payroll')runPayroll()}
+const views=['scan','today','staff','cards','report','payroll','policy','transfer','left','settings'];
+function route(){let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'scan';if(['payroll','policy','transfer'].includes(v)&&!isAdmin){v='scan';history.replaceState(null,'',location.pathname+'#scan')}views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));if(v!=='scan')stopCam();if(v==='cards')renderCards();if(v==='settings')renderSettings();if(v==='left')renderLeft();if(v==='policy')renderPolicy();if(v==='transfer')renderTransfer();if(v==='payroll')runPayroll()}
 addEventListener('hashchange',route);
 function late(r){if(!r?.in)return false;const[h,m]=(cfg.start||'08:00').split(':').map(Number);const d=new Date(r.in);return d.getHours()*60+d.getMinutes()>h*60+m+(+cfg.grace||0)}
 let tf='all';
@@ -2871,18 +2988,18 @@ function renderToday(){
  const F=[['all','الكل'],['here','حضروا'],['late','متأخرين'],['miss','ماجوش'],['lv','إجازة'],['out','انصرفوا']];
  $('#chips').innerHTML=F.map(([f,l])=>`<button data-f="${f}" class="${tf===f?'on':''}">${l} <span>${cnt[f]}</span></button>`).join('');
  const shown=list.filter(x=>tf==='all'||(tf==='here'&&(x.s==='in'||x.s==='out'))||(tf==='late'&&x.lt)||(tf==='miss'&&(x.s==='miss'||x.s==='wait'))||(tf==='lv'&&x.s==='lv')||(tf==='out'&&x.s==='out'));
- $('#tbody').innerHTML=shown.map(({e,r,s,lt})=>`<tr><td>${photo(e,'th')}</td><td>${esc(e.name)}${r.note?`<div class="edited">${esc(r.note)}</div>`:''}</td><td class="n">${esc(e.code)}</td><td class="n">${hm(r.in)}${lt?' <span class="tag ab">متأخر</span>':''}${r.manual?' <span class="edited">يدوي</span>':''}</td><td class="n">${hm(r.out)}</td><td class="n">${fmtH(hrs(r.in,r.out))}</td><td><span class="tag ${s==='miss'?'ab':s}">${SL[s]}</span></td><td><button data-man="${esc(e.code)}">تعديل</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub">مفيش حد في الاختيار ده.</td></tr>';
+ $('#tbody').innerHTML=shown.map(({e,r,s,lt})=>`<tr><td>${photo(e,'th')}</td><td>${esc(e.name)}${grpTag(e)}${r.note?`<div class="edited">${esc(r.note)}</div>`:''}</td><td class="n">${esc(e.code)}</td><td class="n">${hm(r.in)}${lt?' <span class="tag ab">متأخر</span>':''}${r.manual?' <span class="edited">يدوي</span>':''}</td><td class="n">${hm(r.out)}</td><td class="n">${fmtH(hrs(r.in,r.out))}</td><td><span class="tag ${s==='miss'?'ab':s}">${SL[s]}</span></td><td><button data-man="${esc(e.code)}">تعديل</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub">مفيش حد في الاختيار ده.</td></tr>';
  const a=alertHtml();$('#alert1').innerHTML=a;$('#alert2').innerHTML=isToday?a:'';
  const tr=days[dkey(new Date())]||{};
  const rec=Object.entries(tr).filter(([c,r])=>r.in).map(([c,r])=>({c,r,t:Math.max(r.in||0,r.out||0)})).sort((x,y)=>y.t-x.t).slice(0,8);
  $('#recent').innerHTML=rec.length?`<table><tbody>${rec.map(({c,r})=>{const e=byCode(c);return `<tr><td style="width:52px">${photo(e,'th')}</td><td>${esc(e?.name||c)}</td><td><span class="tag ${r.out?'out':'in'}">${r.out?'انصراف':'حضور'}</span></td><td class="n">${hm(r.out||r.in)}</td></tr>`}).join('')}</tbody></table>`:'<p class="sub">لسه مفيش تسجيلات النهارده.</p>';
 }
 function renderStaff(){const q=$('#q').value.trim();
- $('#sbody').innerHTML=active().filter(e=>!q||e.name.includes(q)||e.code.includes(q)).map(e=>`<tr><td>${photo(e,'th')}</td><td>${esc(e.name)}</td><td class="n">${esc(e.code)}</td><td class="n">${esc(e.nid||'')}</td><td class="n">${esc(e.hire||'')}</td><td class="n adm">${money(basicOf(e))}</td><td class="n adm">${money(bonusOf(e))}</td><td><button data-ed="${esc(e.code)}">${e.photo?'تعديل':'+ صورة'}</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub">مفيش نتائج.</td></tr>'}
+ $('#sbody').innerHTML=active().filter(e=>!q||e.name.includes(q)||e.code.includes(q)).map(e=>`<tr><td>${photo(e,'th')}</td><td>${esc(e.name)}${grpTag(e)}</td><td class="n">${esc(e.code)}</td><td class="n">${esc(e.nid||'')}</td><td class="n">${esc(e.hire||'')}</td><td class="n adm">${money(basicOf(e))}</td><td class="n adm">${money(bonusOf(e))}</td><td><button data-ed="${esc(e.code)}">${e.photo?'تعديل':'+ صورة'}</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub">مفيش نتائج.</td></tr>'}
 const barcodeSvg=code=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');try{JsBarcode(s,String(code),{format:'CODE128',height:46,width:2,fontSize:14,margin:4})}catch(_){return ''}return s.outerHTML};
 const qrSvg=code=>{try{const q=qrcode(0,'M');q.addData(String(code));q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true})}catch(_){return ''}};
 function renderCards(){$('#cardsBox').innerHTML=active().map(e=>`<div class="card"><div class="top"><span>كارت حضور</span><b>${esc(e.code)}</b></div>${photo(e,'p')}<div><div class="cn">${esc(e.name)}</div><div class="cc">كود ${esc(e.code)}</div><div style="display:flex;gap:6px;align-items:center"><div style="flex:1">${barcodeSvg(e.code)}</div><div style="width:74px;flex:none">${qrSvg(e.code)}</div></div></div></div>`).join('')}
-const renderAll=()=>{renderToday();renderStaff();if($('#v-left').classList.contains('on'))renderLeft();if($('#v-cards').classList.contains('on'))renderCards()};
+const renderAll=()=>{renderToday();renderStaff();if($('#v-transfer').classList.contains('on'))renderTransfer();if($('#v-left').classList.contains('on'))renderLeft();if($('#v-cards').classList.contains('on'))renderCards()};
 
 /* ---------- marking ---------- */
 let ac;function beep(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.value=.15;o.start();o.stop(ac.currentTime+.15)}catch(_){}}
@@ -3015,32 +3132,66 @@ $('#cfgSave').onclick=async()=>{cfg.start=$('#wstart').value||'08:00';cfg.grace=
 $('#print').onclick=()=>window.print();
 
 /* ---------- payroll ---------- */
-const basicOf=e=>e&&e.basic!=null&&e.basic!==''?+e.basic:3000, bonusOf=e=>e&&e.bonus!=null&&e.bonus!==''?+e.bonus:400;
+const POL_DEF={basic:3000,bonus:400,days:30,absDeduct:true,half:1,full:2,late:0,startDay:21};
+const pol=()=>({...POL_DEF,...(cfg.policy||{})});
+const items=()=>(Array.isArray(cfg.items)?cfg.items:[]);
+const basicOf=e=>e&&e.basic!=null&&e.basic!==''?+e.basic:pol().basic, bonusOf=e=>e&&e.bonus!=null&&e.bonus!==''?+e.bonus:pol().bonus;
 const money=n=>(+n||0).toLocaleString(LOC,{maximumFractionDigits:2});
-let pay=[];
+const r2=n=>Math.round(n*100)/100;
+function period(m){const sd=Math.min(28,Math.max(1,+pol().startDay||1));const[y,mo]=m.split('-').map(Number);
+ const s=new Date(y,mo-1-(sd>1?1:0),sd,12),e=new Date(s.getFullYear(),s.getMonth()+1,sd-1,12);return{start:dkey(s),end:dkey(e)}}
+const dBetween=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const fmtD=k=>new Date(k+'T12:00').toLocaleDateString(LOC,{day:'numeric',month:'long'});
+const isSew=e=>e&&e.grp==='sewing';
+const grpTag=e=>isSew(e)?` <span class="tag sew">حياكة</span>`:'';
+const excOf=m=>cfg['exc:'+m]||(cfg.exc&&cfg.exc[m])||{};
+const valsOf=m=>cfg['vals:'+m]||{};
+let pay=[],payItems=[];
 function runPayroll(){
  const m=$('#pm').value;if(!m){toast('اختار الشهر.');return false}
- const tk=dkey(new Date());const wd=Object.keys(days).filter(k=>k.startsWith(m)&&k<=tk&&Object.values(days[k]||{}).some(r=>r&&r.in)).sort();
- cfg.exc=cfg.exc||{};const exc=cfg.exc[m]||{};
- pay=sorted().filter(e=>!e.left||e.left>=m+'-01').map(e=>{const mine=wd.filter(k=>(!e.hire||k>=e.hire)&&(!e.left||k<=e.left));const pres=mine.filter(k=>days[k][e.code]?.in).length;const lv=mine.filter(k=>days[k][e.code]?.leave&&!days[k][e.code]?.in).length;
-  const ex=Math.min(+exc[e.code]||0,mine.length-pres-lv);const ab=Math.max(0,mine.length-pres-lv-ex);const b=basicOf(e),r=bonusOf(e);
-  const ded=ab>=2?r:ab===1?r/2:0,daily=b/30;
-  let pre=0;if(e.hire&&e.hire.slice(0,7)===m)pre=Math.min(30,+e.hire.slice(8,10)-1);else if(e.hire&&e.hire.slice(0,7)>m)pre=30;
-  if(e.left&&e.left.slice(0,7)===m)pre=Math.min(30,pre+Math.max(0,30-+e.left.slice(8,10)));
-  const absD=Math.min(b,Math.round((ab+pre)*daily*100)/100);
-  return{e,work:mine.length,pres,lv,ex,ab,pre,b,daily,absD,r,ded,net:Math.round((b-absD+r-ded)*100)/100}});
- $('#pnote').textContent=wd.length?`أيام الشغل = الأيام اللي اتسجل فيها حضور لأي حد في الشهر (${wd.length} يوم). الأيام قبل تاريخ التعيين مش بتتحسب. أيام «الإجازة» المتسجلة من شاشة اليوم وخانة «إذن» مش بيتخصموا.`:'مفيش أي تسجيلات في الشهر ده.';
- $('#pbody').innerHTML=pay.map(x=>`<tr><td>${esc(x.e.name)}${x.e.left?` <span class="tag ab">مقال ${esc(x.e.left)}</span>`:''}</td><td class="n">${esc(x.e.code)}</td><td class="n">${esc(x.e.nid||'')}</td><td class="n">${x.work}</td><td class="n">${x.pres}</td><td class="n">${x.lv||''}</td><td class="n">${x.ab?`<span class="tag ab">${x.ab}</span>`:'0'}</td><td><input data-ex="${esc(x.e.code)}" type="number" min="0" value="${x.ex||''}" style="width:64px;min-height:36px;padding:4px 6px"></td><td class="n">${money(x.b)}</td><td class="n">${money(x.daily)}</td><td class="n">${x.absD?money(x.absD):''}${x.pre?`<div class="sub" style="margin:0;font-size:12px">منها ${x.pre} يوم خارج مدة الشغل</div>`:''}</td><td class="n">${money(x.r)}</td><td class="n">${x.ded?money(x.ded):''}</td><td class="n"><b>${money(x.net)}</b></td></tr>`).join('');
- const sum=f=>pay.reduce((s,x)=>s+x[f],0);
- $('#pstats').innerHTML=`<div class="stat"><b>${money(sum('net'))}</b>إجمالي الصافي</div><div class="stat"><b>${money(sum('absD')+sum('ded'))}</b>إجمالي الخصومات</div><div class="stat"><b>${pay.filter(x=>x.ab===1).length}</b>خصم نص انتظام</div><div class="stat"><b>${pay.filter(x=>x.ab>=2).length}</b>خصم انتظام كامل</div>`;
+ const P=pol(),D=Math.max(1,+P.days||30),{start:pS,end:pE}=period(m);
+ const tk=dkey(new Date());const wd=Object.keys(days).filter(k=>k>=pS&&k<=pE&&k<=tk&&Object.values(days[k]||{}).some(r=>r&&r.in)).sort();
+ const exc=excOf(m),vals=valsOf(m);payItems=items().filter(i=>i.active!==false&&i.name);
+ pay=sorted().filter(e=>(!e.left||e.left>=pS)&&(!e.hire||e.hire<=pE)).map(e=>{
+  const moved=isSew(e)&&e.moved?e.moved:'';const b=basicOf(e),r=bonusOf(e),daily=b/D;
+  if(moved&&moved<=pE){const pres=wd.filter(k=>days[k][e.code]?.in).length;return{e,zero:true,work:0,pres,lv:0,ex:0,ab:0,lates:0,pre:0,b:0,daily:0,absD:0,r:0,ded:0,lateD:0,it:{},add:0,sub:0,net:0}}
+  const mine=wd.filter(k=>(!e.hire||k>=e.hire)&&(!e.left||k<=e.left));
+  const pres=mine.filter(k=>days[k][e.code]?.in).length;const lv=mine.filter(k=>days[k][e.code]?.leave&&!days[k][e.code]?.in).length;
+  const ex=Math.min(+exc[e.code]||0,mine.length-pres-lv);const ab=Math.max(0,mine.length-pres-lv-ex);
+  const half=+P.half,full=+P.full;const ded=(full>0&&ab>=full)?r:(half>0&&ab>=half)?r/2:0;
+  let pre=0;
+  if(e.hire&&e.hire>pS)pre+=dBetween(pS,e.hire);
+  if(e.left&&e.left<pE)pre+=dBetween(e.left,pE);
+  pre=Math.min(D,pre);
+  const absD=Math.min(b,r2(((P.absDeduct?ab:0)+pre)*daily));
+  const lates=mine.filter(k=>late(days[k][e.code])).length;const lateD=r2(lates*(+P.late||0));
+  const it={};let add=0,sub=0;const ov=vals[e.code]||{};
+  for(const i of payItems){const def=i.mode==='perDay'?(+i.amount||0)*pres:i.mode==='pct'?b*(+i.amount||0)/100:(+i.amount||0);
+   const v=ov[i.id]!=null&&ov[i.id]!==''?+ov[i.id]:r2(def);it[i.id]={v,def:r2(def),ov:ov[i.id]!=null&&ov[i.id]!==''};if(i.type==='ded')sub+=v;else add+=v}
+  return{e,work:mine.length,pres,lv,ex,ab,lates,pre,b,daily,absD,r,ded,lateD,it,add,sub,net:r2(b-absD+r-ded-lateD+add-sub)}});
+ const H=['الاسم','الكود','أيام الشغل','أيام حضور','إجازة','غياب','إذن','تأخير','الأساسي','أجر اليوم','خصم الغياب','الانتظام','خصم الانتظام','خصم التأخير',...payItems.map(i=>(i.type==='ded'?'− ':'+ ')+i.name),'الصافي'];
+ $('#phead').innerHTML='<tr>'+H.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>';
+ $('#pnote').textContent=`فترة المرتب: من ${fmtD(pS)} لحد ${fmtD(pE)}. `+(wd.length?`أيام الشغل = الأيام اللي اتسجل فيها حضور لأي حد في الفترة (${wd.length} يوم). الأيام قبل تاريخ التعيين مش بتتحسب. أيام «الإجازة» المتسجلة من شاشة اليوم وخانة «إذن» مش بيتخصموا.`:'مفيش أي تسجيلات في الفترة دي.');
+ const c=v=>`<td class="n">${v}</td>`;
+ $('#pbody').innerHTML=pay.map(x=>{const nm=`<td>${esc(x.e.name)}${grpTag(x.e)}${x.e.left?` <span class="tag ab">مقال ${esc(x.e.left)}</span>`:''}</td>`;
+  if(x.zero)return `<tr>${nm}${c(esc(x.e.code))}<td colspan="${H.length-3}" class="sub">محوّل لعمال الحياكة يوم ${esc(x.e.moved)} — بدون مرتب تدريب للفترة دي (حضور الفترة: ${x.pres} يوم)</td>${c('<b>0</b>')}</tr>`;
+  return `<tr>${nm}${c(esc(x.e.code))}${c(x.work)}${c(x.pres)}${c(x.lv||'')}${c(x.ab?`<span class="tag ab">${x.ab}</span>`:'0')}<td><input class="pin" data-ex="${esc(x.e.code)}" type="number" min="0" value="${x.ex||''}"></td>${c(x.lates||'')}${c(money(x.b))}${c(money(x.daily))}<td class="n">${x.absD?money(x.absD):''}${x.pre?`<div class="sub" style="margin:0;font-size:12px">منها ${x.pre} يوم خارج مدة الشغل</div>`:''}</td>${c(money(x.r))}${c(x.ded?money(x.ded):'')}${c(x.lateD?money(x.lateD):'')}${payItems.map(i=>{const o=x.it[i.id];return `<td><input class="pin" data-it="${esc(i.id)}" data-c="${esc(x.e.code)}" type="number" step="any" value="${o.ov?o.v:''}" placeholder="${o.def}"></td>`}).join('')}${c('<b>'+money(x.net)+'</b>')}</tr>`}).join('');
+ const sum=f=>pay.reduce((s,x)=>s+(x[f]||0),0);
+ $('#pstats').innerHTML=`<div class="stat"><b>${money(sum('net'))}</b>إجمالي الصافي</div><div class="stat"><b>${money(sum('absD')+sum('ded')+sum('lateD')+sum('sub'))}</b>إجمالي الخصومات</div><div class="stat"><b>${money(sum('add'))}</b>إجمالي الإضافات</div><div class="stat"><b>${pay.filter(x=>x.zero).length}</b>محوّل لحياكة (بدون مرتب)</div>`;
  return true}
-$('#prun').onclick=async()=>{const m=$('#pm').value;const n=new Date();if(m&&m+'-01'<dkey(new Date(n.getFullYear(),n.getMonth()-1,1)))await sync(true,m+'-01');runPayroll()};
-$('#pbody').onchange=ev=>{const i=ev.target.closest('[data-ex]');if(!i)return;const m=$('#pm').value;cfg.exc=cfg.exc||{};cfg.exc[m]=cfg.exc[m]||{};cfg.exc[m][i.dataset.ex]=Math.max(0,+i.value||0);put('cfg',cfg);api('setCfg',{cfg:{exc:cfg.exc}}).then(()=>toast('💾 اتحفظ.'),()=>toast('لازم نت عشان تتحفظ.'));runPayroll()};
+$('#prun').onclick=async()=>{const m=$('#pm').value;const n=new Date();if(m){const s=period(m).start;if(s<dkey(new Date(n.getFullYear(),n.getMonth()-2,1)))await sync(true,s)}runPayroll()};
+$('#pbody').onchange=ev=>{const m=$('#pm').value;const ex=ev.target.closest('[data-ex]'),it=ev.target.closest('[data-it]');let key,obj;
+ if(ex){key='exc:'+m;obj={...excOf(m)};obj[ex.dataset.ex]=Math.max(0,+ex.value||0)}
+ else if(it){key='vals:'+m;obj=JSON.parse(JSON.stringify(valsOf(m)));const c=it.dataset.c;obj[c]=obj[c]||{};if(it.value==='')delete obj[c][it.dataset.it];else obj[c][it.dataset.it]=+it.value}
+ else return;
+ cfg[key]=obj;put('cfg',cfg);api('setCfg',{cfg:{[key]:obj}}).then(()=>toast('💾 اتحفظ.'),()=>toast('لازم نت عشان تتحفظ.'));
+ setTimeout(()=>{const a=document.activeElement,sel=a&&a.closest&&a.closest('#pbody')&&(a.dataset.ex?`[data-ex="${a.dataset.ex}"]`:a.dataset.it?`[data-it="${a.dataset.it}"][data-c="${a.dataset.c}"]`:'');runPayroll();if(sel){const n=$('#pbody').querySelector(sel);if(n){n.focus();try{n.select()}catch(_){}}}},0)};
 $('#pcsv').onclick=()=>{if(!runPayroll())return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const rows=[['الكود','الاسم','رقم البطاقة','تاريخ التعيين','أيام الشغل','حضور','إجازة','غياب','إذن','الأساسي','أجر اليوم','خصم الغياب','الانتظام','خصم الانتظام','الصافي']];
- for(const x of pay)rows.push([x.e.code,x.e.name,x.e.nid?'\t'+x.e.nid:'',x.e.hire||'',x.work,x.pres,x.lv,x.ab,x.ex,x.b,Math.round(x.daily*100)/100,x.absD,x.r,x.ded,x.net]);
- const S=f=>Math.round(pay.reduce((s,x)=>s+x[f],0)*100)/100;rows.push(['','الإجمالي','','','','','','','',S('b'),'',S('absD'),S('r'),S('ded'),S('net')]);
- rows[0]=rows[0].map(trText);rows[rows.length-1]=rows[rows.length-1].map(v=>typeof v==='string'?trText(v):v);download(`${L('مرتبات','payroll')}-${$('#pm').value}.csv`,new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))};
+ const rows=[['الكود','الاسم','رقم البطاقة','المجموعة','أيام الشغل','حضور','إجازة','غياب','إذن','تأخير','الأساسي','أجر اليوم','خصم الغياب','الانتظام','خصم الانتظام','خصم التأخير',...payItems.map(i=>(i.type==='ded'?'خصم: ':'إضافة: ')+i.name),'الصافي']];
+ for(const x of pay)rows.push([x.e.code,x.e.name,x.e.nid?'\t'+x.e.nid:'',isSew(x.e)?L('حياكة','Sewing'):L('تدريب','Training'),x.work,x.pres,x.lv,x.ab,x.ex,x.lates,x.b,r2(x.daily),x.absD,x.r,x.ded,x.lateD,...payItems.map(i=>x.it[i.id]?x.it[i.id].v:0),x.net]);
+ const S=f=>r2(pay.reduce((s,x)=>s+(x[f]||0),0));rows.push(['','الإجمالي','','','','','','','','',S('b'),'',S('absD'),S('r'),S('ded'),S('lateD'),...payItems.map(i=>r2(pay.reduce((s,x)=>s+(x.it[i.id]?x.it[i.id].v:0),0))),S('net')]);
+ rows[0]=rows[0].map(trText);rows[rows.length-1]=rows[rows.length-1].map(v=>typeof v==='string'?trText(v):v);
+ download(`${L('مرتبات','payroll')}-${$('#pm').value}.csv`,new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))};
 
 /* ---------- files ---------- */
 let dlUrl='';
@@ -3071,6 +3222,42 @@ $('#bk').onclick=()=>download(`نسخة-حضور-${dkey(new Date())}.json`,new B
 
 const loadCfg=()=>{$('#wstart').value=cfg.start||'08:00';$('#grace').value=cfg.grace??10};
 
+/* ---------- policy ---------- */
+let polItems=[];
+const MODE={fixed:'مبلغ ثابت في الشهر',perDay:'مبلغ × أيام الحضور',pct:'نسبة % من الأساسي'};
+function renderPolicy(){const P=pol();$('#pBasic').value=P.basic;$('#pBonus').value=P.bonus;$('#pDays').value=P.days;$('#pStart').value=P.startDay;$('#pAbs').checked=!!P.absDeduct;$('#pHalf').value=P.half;$('#pFull').value=P.full;$('#pLate').value=P.late;
+ polItems=JSON.parse(JSON.stringify(items()));drawItems();polSummary()}
+function drawItems(){$('#itBody').innerHTML=polItems.map((i,n)=>`<tr data-n="${n}"><td><input data-f="name" value="${esc(i.name||'')}" placeholder="مثلاً: بدل مواصلات"></td>
+ <td><select data-f="type"><option value="add"${i.type!=='ded'?' selected':''}>إضافة +</option><option value="ded"${i.type==='ded'?' selected':''}>خصم −</option></select></td>
+ <td><select data-f="mode">${Object.entries(MODE).map(([k,l])=>`<option value="${k}"${(i.mode||'fixed')===k?' selected':''}>${l}</option>`).join('')}</select></td>
+ <td><input data-f="amount" type="number" step="any" value="${esc(i.amount??0)}" style="width:100px"></td>
+ <td><input data-f="active" type="checkbox"${i.active!==false?' checked':''} style="width:22px;min-height:22px"></td>
+ <td><button data-del="${n}">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="sub">مفيش بنود. اضغطي «+ بند جديد».</td></tr>'}
+function polSummary(){const P=pol();const its=items().filter(i=>i.active!==false&&i.name);
+ $('#polSum').innerHTML=`<ul style="margin:0;padding-inline-start:18px"><li>الأساسي الافتراضي ${money(P.basic)} والانتظام ${money(P.bonus)}.</li><li>شهر المرتب من يوم ${P.startDay} لحد يوم ${P.startDay>1?P.startDay-1:'آخر الشهر'}${P.startDay>1?' في الشهر اللي بعده':''}.</li><li>أجر اليوم = الأساسي ÷ ${P.days}.</li><li>العامل اللي يتحوّل لحياكة في أي يوم من الفترة مالوش مرتب تدريب عن الفترة دي.</li><li>${P.absDeduct?'كل يوم غياب بيتخصم أجره من الأساسي.':'الغياب مش بيتخصم من الأساسي.'}</li><li>غياب ${P.half} يوم = خصم نص الانتظام، وغياب ${P.full} يوم أو أكتر = خصم الانتظام كله.</li><li>${+P.late?'كل مرة تأخير = خصم '+money(P.late)+' جنيه.':'مفيش خصم على التأخير.'}</li>${its.map(i=>`<li>${i.type==='ded'?'خصم':'إضافة'}: ${esc(i.name)} — ${MODE[i.mode||'fixed']} (${money(i.amount)})</li>`).join('')}</ul>`}
+$('#itBody').oninput=$('#itBody').onchange=ev=>{const tr=ev.target.closest('[data-n]');const f=ev.target.dataset.f;if(!tr||!f)return;const i=polItems[+tr.dataset.n];i[f]=f==='active'?ev.target.checked:f==='amount'?+ev.target.value:ev.target.value};
+$('#itBody').onclick=ev=>{const b=ev.target.closest('[data-del]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='متأكدة؟';return}polItems.splice(+b.dataset.del,1);drawItems()};
+$('#itAdd').onclick=()=>{polItems.push({id:'i'+Date.now().toString(36),name:'',type:'add',mode:'fixed',amount:0,active:true});drawItems();const ins=$('#itBody').querySelectorAll('input[data-f="name"]');ins[ins.length-1].focus()};
+$('#polSave').onclick=async()=>{const P={basic:+$('#pBasic').value||0,bonus:+$('#pBonus').value||0,days:Math.max(1,+$('#pDays').value||30),absDeduct:$('#pAbs').checked,half:Math.max(0,+$('#pHalf').value||0),full:Math.max(0,+$('#pFull').value||0),late:Math.max(0,+$('#pLate').value||0),startDay:Math.min(28,Math.max(1,+$('#pStart').value||1))};
+ const its=polItems.filter(i=>String(i.name||'').trim()).map(i=>({...i,name:String(i.name).trim()}));
+ if(P.full&&P.half&&P.full<P.half){toast('أيام خصم الانتظام كله لازم تكون أكبر من أو تساوي أيام نص الانتظام.');return}
+ const b=$('#polSave');b.disabled=true;
+ try{await api('setCfg',{cfg:{policy:P,items:its}});cfg.policy=P;cfg.items=its;put('cfg',cfg);renderPolicy();toast('💾 اتحفظت السياسة.')}
+ catch(e){toast(e.code==='net'?'لازم نت عشان تتحفظ.':'مشكلة: '+e.message)}finally{b.disabled=false}};
+/* ---------- transfer ---------- */
+function renderTransfer(){const q=$('#trQ').value.trim();const all=active();const tr=all.filter(e=>!isSew(e)),sw=all.filter(isSew);
+ if(!$('#trDate').value)$('#trDate').value=dkey(new Date());$('#trN').textContent=tr.length;$('#swN').textContent=sw.length;
+ $('#trList').innerHTML=tr.filter(e=>!q||e.name.includes(q)||e.code.includes(q.toUpperCase())).map(e=>`<label class="tr-row"><input type="checkbox" data-c="${esc(e.code)}">${photo(e,'th')}<span class="grow">${esc(e.name)}</span><span class="n">${esc(e.code)}</span></label>`).join('')||'<p class="sub" style="padding:8px">مفيش عمال تدريب.</p>';
+ $('#swList').innerHTML=sw.map(e=>`<div class="tr-row">${photo(e,'th')}<span class="grow">${esc(e.name)}<div class="sub" style="margin:0;font-size:12px">${esc(e.code)} — اتحوّل ${esc(e.moved||'')}</div></span><button data-back="${esc(e.code)}">↩ رجوع للتدريب</button></div>`).join('')||'<p class="sub" style="padding:8px">لسه محدش اتحوّل.</p>';
+ $('#trAll').checked=false}
+$('#trQ').oninput=renderTransfer;
+$('#trAll').onchange=ev=>$('#trList').querySelectorAll('input[data-c]').forEach(c=>c.checked=ev.target.checked);
+async function setGroup(codes,grp,moved,msg){try{await api('setGroup',{codes,grp,moved});toast(msg);staffVer=-1;await sync()}catch(e){toast(e.code==='net'?'لازم نت.':'مشكلة: '+e.message)}renderTransfer()}
+$('#trGo').onclick=()=>{const codes=[...$('#trList').querySelectorAll('input[data-c]:checked')].map(c=>c.dataset.c);const d=$('#trDate').value;
+ if(!codes.length){toast('حددي العمال اللي هيتحولوا.');return}if(!d){toast('اختاري تاريخ التحويل.');return}
+ const b=$('#trGo');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=`متأكدة؟ تحويل ${codes.length} عامل`;return}b.dataset.c='';b.textContent='➡ تحويل المحددين لعمال حياكة';
+ setGroup(codes,'sewing',d,`➡ اتحوّل ${codes.length} عامل لعمال الحياكة.`)};
+$('#swList').onclick=ev=>{const b=ev.target.closest('[data-back]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='متأكدة؟';return}setGroup([b.dataset.back],'','','↩ رجع لعمال التدريب.')};
 /* ---------- resigned ---------- */
 async function setLeft(left,reason){if(!ed)return;
  try{await api('saveStaff',{staff:{code:ed.code,name:ed.name,left,left_reason:reason}});$('#dlg').classList.remove('on');toast(left?'🚪 '+ed.name+' اتنقل للمقالين.':'↩ '+ed.name+' رجع للشغل.');staffVer=-1;sync()}
@@ -3085,7 +3272,7 @@ $('#lq').oninput=renderLeft;$('#lbody').onclick=ev=>{const b=ev.target.closest('
 const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 const devLink=()=>location.origin+location.pathname+'#cfg='+b64(JSON.stringify({u:API,k:KEY}));
-function renderSettings(){$('#sUrl').value=API;$('#sKey').value=KEY;$('#meLine').textContent=ME?`داخلة باسم: ${ME.name||ME.user} (${ME.user}) — ${isAdmin?'مدير':'مستخدم'}`:'';$('#myPassBox').hidden=!ME||ME.user==='admin';loadUsers();
+function renderSettings(){$('#sUrl').value=API;$('#sKey').value=KEY;$('#meLine').textContent=ME?`داخلة باسم: ${ME.name||ME.user} (${ME.user}) — ${isAdmin?'مدير':'مستخدم'}`:'';$('#myPassBox').hidden=!ME;loadUsers();
  $('#sStat').textContent=!API?'لسه مش متوصل. حطي لينك السيرفر والمفتاح.':$('#net').textContent;
  if(isAdmin&&API){try{const q=qrcode(0,'L');q.addData(devLink());q.make();$('#linkQr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(_){}}}
 $('#sConn').onclick=async()=>{API=$('#sUrl').value.trim();KEY=$('#sKey').value.trim();LS.set('att_api2',API);LS.set('att_key',KEY);
@@ -3101,7 +3288,7 @@ $('#lf').onsubmit=async ev=>{ev.preventDefault();const u=$('#lU').value.trim(),p
  catch(e){$('#lE').textContent=e.code==='login'?'اسم المستخدم أو كلمة السر غلط.':e.code==='key'?'مفتاح الربط غلط.':'مقدرتش أوصل للسيرفر — اتأكدي من النت.'}
  finally{$('#lB').disabled=false;$('#lB').textContent='دخول'}};
 $('#logout2').onclick=()=>logout();
-$('#mpSave').onclick=async()=>{try{await api('myPass',{old:$('#mpOld').value,password:$('#mpNew').value});$('#mpOld').value='';$('#mpNew').value='';toast('💾 اتغيرت كلمة السر.')}catch(e){toast(e.code==='net'?'لازم نت.':e.message)}};
+$('#mpSave').onclick=async()=>{try{const j=await api('myPass',{old:$('#mpOld').value,password:$('#mpNew').value});if(j.token){TOKEN=j.token;LS.set('att_token',TOKEN)}$('#mpOld').value='';$('#mpNew').value='';toast('💾 اتغيرت كلمة السر.')}catch(e){toast(e.code==='net'?'لازم نت.':e.message)}};
 /* users admin */
 let users=[],eu=null;
 const RL={admin:'مدير',user:'مستخدم'};
@@ -3153,7 +3340,7 @@ $('#langBtn').textContent=LANG==='en'?'عربي':'EN';$('#langBtn').onclick=()=>
 $('#langBtn2').textContent=LANG==='en'?'عربي':'English';$('#langBtn2').onclick=()=>setLang(LANG==='en'?'ar':'en');
 /* ---------- start ---------- */
 (async()=>{
- {const n=new Date();$('#tday').value=dkey(n);$('#pm').value=dkey(n).slice(0,7);$('#to').value=dkey(n);$('#from').value=dkey(new Date(n.getFullYear(),n.getMonth(),1))}
+ {const n=new Date();$('#tday').value=dkey(n);{const sd=+pol().startDay||1;const x=sd>1&&n.getDate()>=sd?new Date(n.getFullYear(),n.getMonth()+1,1):n;$('#pm').value=dkey(x).slice(0,7)}$('#to').value=dkey(n);$('#from').value=dkey(new Date(n.getFullYear(),n.getMonth(),1))}
  if(location.hash.startsWith('#cfg=')){try{const c=JSON.parse(unb64(location.hash.slice(5)));if(c.u&&c.k){API=c.u;KEY=c.k;LS.set('att_api2',API);LS.set('att_key',KEY);setTimeout(()=>toast('✅ الموبايل اتربط بالسيستم.'),500)}}catch(_){}history.replaceState(null,'',location.pathname+'#scan')}
  try{idb=await open();const all=await getAll();
   if(all.staff)staff=all.staff;if(all.cfg)cfg={...cfg,...all.cfg};lastSync=+all.lastSync||0;staffVer=+all.staffVer||0;outbox=Array.isArray(all.outbox)?all.outbox:[];
