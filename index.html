@@ -189,9 +189,9 @@ body:not(.print-slip) header,body:not(.print-slip) #topbar,body:not(.print-slip)
   </div></div>
   <div class="box" style="margin:0"><h3>ملخص السياسة الحالية</h3><div id="polSum" class="sub" style="margin:0"></div></div>
  </div>
- <div class="box"><h3>البنود الإضافية</h3><p class="sub" style="margin:0 0 8px">كل بند بيظهر عمود في شاشة المرتبات، وتقدري تغيّري قيمته لأي عامل في أي شهر من هناك.</p>
-  <div class="scroll"><table class="it"><thead><tr><th>اسم البند</th><th>النوع</th><th>طريقة الحساب</th><th>القيمة</th><th>شغال</th><th></th></tr></thead><tbody id="itBody"></tbody></table></div>
-  <div class="row" style="max-width:260px;margin-top:8px"><button id="itAdd">+ بند جديد</button></div></div>
+ <div class="box"><h3>البنود الإضافية</h3><p class="sub" style="margin:0 0 8px">كل بند بيظهر عمود في شاشة المرتبات، وتقدري تغيّري قيمته لأي عامل في أي شهر من هناك. عشان بند استحقاق يتأثر بالغياب: اعملي بند جديد نوعه «خصم −»، اكتبي اسمه بإيدك (مثلاً: خصم غياب المواصلات)، واختاري طريقة الحساب «خصم غياب من بند استحقاق»، وبعدين اختاري بند الاستحقاق. الخصم = قيمة البند ÷ 30 × أيام الغياب.</p>
+  <div class="scroll"><table class="it"><thead><tr><th>اسم البند</th><th>النوع</th><th>طريقة الحساب</th><th>القيمة / البند المرتبط</th><th>شغال</th><th></th></tr></thead><tbody id="itBody"></tbody></table></div>
+  <div class="row" style="max-width:420px;margin-top:8px"><button id="itAdd">+ بند جديد</button><button id="itSave" class="pri">💾 حفظ البنود</button></div></div>
  <div class="box"><h3>📅 أيام الراحة والإجازات الرسمية والإجازات</h3>
   <div class="grid2"><div><b>أيام الراحة الأسبوعية</b><div id="offDays" class="chips" style="margin-top:6px"></div>
    <div class="frm" style="margin-top:8px"><span>اللي يشتغل يوم راحة أو إجازة رسمية: أجر اليوم ×</span><input id="pOffMul" type="number" step="0.05" min="0">
@@ -230,7 +230,7 @@ body:not(.print-slip) header,body:not(.print-slip) #topbar,body:not(.print-slip)
     <table class="it"><thead><tr><th>الدخل السنوي لحد (0 = أكتر من كده)</th><th>النسبة %</th><th></th></tr></thead><tbody id="tBr"></tbody></table>
     <div class="row" style="max-width:420px;margin-top:6px"><button id="tBrAdd" type="button">+ شريحة</button><button id="tBrReset" type="button">رجّع الشرائح الحكومية</button></div></div></div>
   <p class="sub" id="tNote" style="margin:10px 0 0;font-size:13px"></p></div>
- <div class="row" style="max-width:300px;margin-top:14px"><button id="polSave" class="pri">💾 حفظ السياسة</button></div>
+ <div class="row" style="max-width:300px;margin-top:14px;position:sticky;bottom:12px;z-index:5"><button id="polSave" class="pri" style="box-shadow:0 6px 20px rgba(0,0,0,.25)">💾 حفظ السياسة</button></div>
 </section>
 <section id="v-transfer">
  <h2>تحويل عمال التدريب لعمال حياكة</h2><p class="sub">العامل المحوّل بيفضل ظاهر وبيسجل حضور عادي، بس مالوش مرتب تدريب عن شهر المرتب اللي اتحوّل فيه ولا اللي بعده.</p>
@@ -2656,6 +2656,13 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const TR_PAIRS=[
+["خصم غياب من بند استحقاق","Absence deduction of an earning item"],
+["— اختاري بند الاستحقاق —","— choose earning item —"],
+["القيمة / البند المرتبط","Value / linked item"],
+["(بند من غير اسم)","(unnamed item)"],
+["يتخصم بالغياب","Deduct on absence"],
+["حفظ البنود","Save items"],
+["غياب:","Absence:"],
 ["بحث بالاسم أو الكود أو الوظيفة","Search name, code or job"],
 ["كشوف البنوك والكاش","Bank & cash sheets"],
 ["كشوف الصرف","Payment sheets"],
@@ -3530,13 +3537,15 @@ function runPayroll(){
   const lates=mine.filter(k=>late(days[k][e.code])).length;const lateD=r2(lates*(+P.late||0));
   let om1=0,om2=0;for(const k of mine.concat(offW)){const[a1,a2]=otOf(days[k][e.code],P.ot);om1+=a1;om2+=a2}
   const hr=b/D/(+P.ot.hours||8);const otV=r2(hr*(om1/60*(+P.ot.r1||0)+om2/60*(+P.ot.r2||0)));
+  const absDays=Math.min(D,(P.absDeduct?ab:0)+(P.unpaidDeduct?unp:0)+pre);
   const it={};let add=0,sub=0;const ov=vals[e.code]||{};
-  for(const i of payItems){const def=i.mode==='perDay'?(+i.amount||0)*pres:i.mode==='pct'?b*(+i.amount||0)/100:(+i.amount||0);
+  for(const i of [...payItems.filter(i=>i.type!=='ded'),...payItems.filter(i=>i.type==='ded')]){
+   const def=i.mode==='absOf'?(()=>{const sv=i.src==='basic'?b:i.src==='bonus'?r:(it[i.src]?.v||0);return Math.min(sv,sv/D*absDays)})():i.mode==='perDay'?(+i.amount||0)*pres:i.mode==='pct'?b*(+i.amount||0)/100:(+i.amount||0);
    const v=ov[i.id]!=null&&ov[i.id]!==''?+ov[i.id]:r2(def);it[i.id]={v,def:r2(def),ov:ov[i.id]!=null&&ov[i.id]!==''};if(i.type==='ded')sub+=v;else add+=v}
   const gross=r2((b-absD)+(r-ded)+otV+offV+add);
   const insEx=String(P.ins.ex||'').toUpperCase().split(/[\s,،]+/).filter(Boolean);
   let insV=0;if(P.ins.on&&!insEx.includes(e.code)){const base=P.ins.base==='gross'?gross:b;insV=r2(Math.min(Math.max(base,+P.ins.min||0),+P.ins.max||Infinity)*(+P.ins.pct||0)/100)}
-  let taxV=0,mart=0;const T=P.tax;if(T.mode!=='off'){let tb=(T.on.basic?b-absD:0)+(T.on.bonus?r-ded:0)+(T.on.ot?otV:0)+(T.on.off?offV:0);for(const i of payItems)if(i.type!=='ded'&&T.items[i.id])tb+=it[i.id].v;
+  let taxV=0,mart=0;const T=P.tax;if(T.mode!=='off'){let tb=(T.on.basic?b-absD:0)+(T.on.bonus?r-ded:0)+(T.on.ot?otV:0)+(T.on.off?offV:0);for(const i of payItems){if(i.type!=='ded'&&T.items[i.id])tb+=it[i.id].v;if(i.type==='ded'&&i.mode==='absOf'&&(T.items[i.src]||(i.src==='basic'&&T.on.basic)||(i.src==='bonus'&&T.on.bonus)))tb-=it[i.id].v}
    if(T.insDed)tb-=insV;const S=T.mode==='co'?T.co:T.gov;const ann=Math.max(0,tb*12-(+S.ex||0));taxV=r2(bracketTax(ann,S.br||[])/12);if(T.mode==='gov'&&T.martyrs)mart=r2(gross*0.0005)}
   return{e,work:mine.length,pres,lv,unp,ex,ab,lates,pre,b,daily,absD,r,ded,lateD,it,add,sub,offN:offW.length,offV,om:om1+om2,otV,gross,insV,taxV,mart,tE:r2(b+r+offV+otV+add),tD:r2(absD+ded+lateD+sub+insV+taxV+mart),net:r2(gross-lateD-insV-taxV-mart-sub)}});
  const MART=P.tax.mode==='gov'&&P.tax.martyrs;
@@ -3740,7 +3749,7 @@ $('#aiKeySave').onclick=async()=>{const k=$('#aiKey').value.trim();if(!k){toast(
 
 /* ---------- policy ---------- */
 let polItems=[];
-const MODE={fixed:'مبلغ ثابت في الشهر',perDay:'مبلغ × أيام الحضور',pct:'نسبة % من الأساسي'};
+const MODE={fixed:'مبلغ ثابت في الشهر',perDay:'مبلغ × أيام الحضور',pct:'نسبة % من الأساسي',absOf:'خصم غياب من بند استحقاق'};
 let polTax=null,polOff=[],polHol=[];
 const WD=()=>[L('الأحد','Sun'),L('الاتنين','Mon'),L('التلات','Tue'),L('الأربع','Wed'),L('الخميس','Thu'),L('الجمعة','Fri'),L('السبت','Sat')];
 function drawOff(){$('#offDays').innerHTML=WD().map((n,i)=>`<button type="button" data-wd="${i}" class="${polOff.includes(i)?'on':''}">${n}</button>`).join('');
@@ -3757,8 +3766,8 @@ function renderPolicy(){const P=pol();const O=P.ot,IN=P.ins;polTax=JSON.parse(JS
  polItems=JSON.parse(JSON.stringify(items()));drawItems();drawTax();polSummary()}
 function drawItems(){$('#itBody').innerHTML=polItems.map((i,n)=>`<tr data-n="${n}"><td><input data-f="name" value="${esc(i.name||'')}" placeholder="مثلاً: بدل مواصلات"></td>
  <td><select data-f="type"><option value="add"${i.type!=='ded'?' selected':''}>إضافة +</option><option value="ded"${i.type==='ded'?' selected':''}>خصم −</option></select></td>
- <td><select data-f="mode">${Object.entries(MODE).map(([k,l])=>`<option value="${k}"${(i.mode||'fixed')===k?' selected':''}>${l}</option>`).join('')}</select></td>
- <td><input data-f="amount" type="number" step="any" value="${esc(i.amount??0)}" style="width:100px"></td>
+ <td><select data-f="mode">${Object.entries(MODE).filter(([k])=>k!=='absOf'||i.type==='ded').map(([k,l])=>`<option value="${k}"${(i.mode||'fixed')===k?' selected':''}>${l}</option>`).join('')}</select></td>
+ <td>${i.mode==='absOf'?`<select data-f="src" style="min-width:170px"><option value="">— اختاري بند الاستحقاق —</option><option value="basic"${i.src==='basic'?' selected':''}>الأساسي</option><option value="bonus"${i.src==='bonus'?' selected':''}>الانتظام</option>${polItems.filter(x=>x.type!=='ded'&&x.id!==i.id).map(x=>`<option value="${esc(x.id)}"${i.src===x.id?' selected':''}>${esc(x.name||'(بند من غير اسم)')}</option>`).join('')}</select>`:`<input data-f="amount" type="number" step="any" value="${esc(i.amount??0)}" style="width:100px">`}</td>
  <td><input data-f="active" type="checkbox"${i.active!==false?' checked':''} style="width:22px;min-height:22px"></td>
  <td><button data-del="${n}">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="sub">مفيش بنود. اضغطي «+ بند جديد».</td></tr>'}
 function drawTax(){const T=polTax;$('#tMode').value=T.mode;const off=T.mode==='off';
@@ -3782,9 +3791,12 @@ $('#tBrReset').onclick=()=>{polTax.gov=JSON.parse(JSON.stringify(POL_DEF.tax.gov
 $('#itBody').addEventListener('change',()=>{if(polTax)drawTax()});
 function polSummary(){const P=pol();const its=items().filter(i=>i.active!==false&&i.name);
  $('#polSum').innerHTML=`<ul style="margin:0;padding-inline-start:18px"><li>الأساسي الافتراضي ${money(P.basic)} والانتظام ${money(P.bonus)}.</li><li>شهر المرتب من يوم ${P.startDay} لحد يوم ${P.startDay>1?P.startDay-1:'آخر الشهر'}${P.startDay>1?' في الشهر اللي بعده':''}.</li><li>أجر اليوم = الأساسي ÷ ${P.days}.</li><li>أيام الراحة: ${(P.offDays||[]).map(i=>WD()[i]).join(' و ')||'مفيش'}، والإجازات الرسمية المتسجلة: ${(P.holidays||[]).length}. اللي يشتغل فيها ياخد أجر اليوم × ${P.offMul}.</li><li>رصيد الإجازة السنوية ${P.annual} يوم.</li><li>العامل اللي يتحوّل لحياكة في أي يوم من الفترة مالوش مرتب تدريب عن الفترة دي.</li><li>${P.absDeduct?'كل يوم غياب بيتخصم أجره من الأساسي.':'الغياب مش بيتخصم من الأساسي.'}</li><li>غياب ${P.half} يوم = خصم نص الانتظام، وغياب ${P.full} يوم أو أكتر = خصم الانتظام كله.</li><li>${+P.late?'كل مرة تأخير = خصم '+money(P.late)+' جنيه.':'مفيش خصم على التأخير.'}</li><li>${P.ot.on?`الإضافي بعد ${P.ot.end}: لحد ${P.ot.t1} الساعة × ${P.ot.r1}، وبعدها لحد ${P.ot.t2==='00:00'?'نص الليل':P.ot.t2} الساعة × ${P.ot.r2}.`:'الإضافي مقفول.'}</li><li>${P.ins.on?`التأمينات ${P.ins.pct}% من ${P.ins.base==='gross'?'إجمالي المستحق':'الأساسي'} (بين ${money(P.ins.min)} و ${money(P.ins.max)}).`:'التأمينات مقفولة.'}</li><li>${P.tax.mode==='off'?'مفيش ضرايب.':P.tax.mode==='co'?'الضرايب: سياسة خاصة بالشركة.':'الضرايب: حكومية حسب الشرائح.'}</li>${its.map(i=>`<li>${i.type==='ded'?'خصم':'إضافة'}: ${esc(i.name)} — ${MODE[i.mode||'fixed']} (${money(i.amount)})</li>`).join('')}</ul>`}
-$('#itBody').oninput=$('#itBody').onchange=ev=>{const tr=ev.target.closest('[data-n]');const f=ev.target.dataset.f;if(!tr||!f)return;const i=polItems[+tr.dataset.n];i[f]=f==='active'?ev.target.checked:f==='amount'?+ev.target.value:ev.target.value};
+$('#itBody').oninput=$('#itBody').onchange=ev=>{const tr=ev.target.closest('[data-n]');const f=ev.target.dataset.f;if(!tr||!f)return;const i=polItems[+tr.dataset.n];i[f]=f==='active'?ev.target.checked:f==='amount'?+ev.target.value:ev.target.value;
+ if(f==='name')$('#itBody').querySelectorAll(`select[data-f="src"] option[value="${CSS.escape(i.id)}"]`).forEach(o=>o.textContent=i.name||'(بند من غير اسم)');
+ if(ev.type==='change'&&(f==='type'||f==='mode')){if(i.type!=='ded'&&i.mode==='absOf')i.mode='fixed';drawItems()}};
 $('#itBody').onclick=ev=>{const b=ev.target.closest('[data-del]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='متأكدة؟';return}polItems.splice(+b.dataset.del,1);drawItems()};
 $('#itAdd').onclick=()=>{polItems.push({id:'i'+Date.now().toString(36),name:'',type:'add',mode:'fixed',amount:0,active:true});drawItems();const ins=$('#itBody').querySelectorAll('input[data-f="name"]');ins[ins.length-1].focus()};
+$('#itSave').onclick=()=>$('#polSave').click();
 $('#polSave').onclick=async()=>{const P={basic:+$('#pBasic').value||0,bonus:+$('#pBonus').value||0,days:Math.max(1,+$('#pDays').value||30),absDeduct:$('#pAbs').checked,half:Math.max(0,+$('#pHalf').value||0),full:Math.max(0,+$('#pFull').value||0),late:Math.max(0,+$('#pLate').value||0),startDay:Math.min(28,Math.max(1,+$('#pStart').value||1)),offDays:[...polOff].sort(),holidays:polHol.filter(h=>/^\d{4}-\d{2}-\d{2}$/.test(h.d)).sort((a,b)=>a.d.localeCompare(b.d)),offMul:Math.max(0,+$('#pOffMul').value||0),annual:Math.max(0,+$('#pAnnual').value||0),unpaidDeduct:$('#pUnpaid').checked,
   ot:{on:$('#oOn').checked,end:$('#oEnd').value||'16:00',hours:Math.max(1,+$('#oHours').value||8),t1:$('#oT1').value||'19:00',r1:+$('#oR1').value||0,t2:$('#oT2').value||'00:00',r2:+$('#oR2').value||0,min:Math.max(0,+$('#oMin').value||0)},
   ins:{on:$('#iOn').checked,pct:+$('#iPct').value||0,er:+$('#iEr').value||0,base:$('#iBase').value,min:+$('#iMin').value||0,max:+$('#iMax').value||0,ex:$('#iEx').value.trim()},
