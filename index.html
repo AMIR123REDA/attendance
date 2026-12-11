@@ -74,6 +74,11 @@ body:not(.admin) .adm{display:none!important}
 .it input,.it select{min-height:38px;padding:4px 8px;font-size:15px}.it td{padding:4px}
 .pin{width:78px;min-height:34px!important;padding:3px 6px!important;font-size:14px!important}
 .tr-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid var(--ln)}.tr-row input[type=checkbox]{width:22px;min-height:22px}.tr-row .grow{flex:1}
+.ailog{display:flex;flex-direction:column;gap:10px;margin:12px 0;min-height:60px}
+.msg{padding:10px 14px;border-radius:14px;max-width:min(760px,92%);line-height:1.75;overflow-wrap:anywhere}
+.msg.u{align-self:flex-start;background:var(--ink);color:var(--bg)}.msg.m{align-self:flex-end;background:var(--pl)}
+.msg.m .li{display:block;padding-inline-start:14px;text-indent:-12px}.msg.m h4{margin:8px 0 2px;font-size:16px}
+.msg.wait{opacity:.7;font-style:italic}.msg .mdl{display:block;font-size:11px;color:var(--mut);margin-top:6px}
 .tag.sew{background:color-mix(in srgb,#7c3aed 15%,transparent);color:#7c3aed}
 #net{font-size:13px;padding:4px 10px;border-radius:20px;background:var(--pl);white-space:nowrap}#net.ok{color:var(--in)}#net.bad{color:var(--out)}
 .box h3{margin:0 0 8px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -87,7 +92,7 @@ body:not(.admin) .adm{display:none!important}
 </head>
 <body>
 <header><h1><b>حضور</b> وانصراف</h1>
-<nav><a href="#scan">تسجيل</a><a href="#today">اليوم</a><a href="#staff">العاملين</a><a href="#cards">الكروت</a><a href="#report">التقرير</a><a href="#payroll" class="adm">المرتبات</a><a href="#policy" class="adm">سياسة المرتبات</a><a href="#transfer" class="adm">التحويل</a><a href="#left">المقالين</a><a href="#settings">الإعدادات</a></nav><span id="net">…</span><span id="who"></span><button id="langBtn" style="min-height:34px;padding:2px 12px;font-size:13px">EN</button></header>
+<nav><a href="#scan">تسجيل</a><a href="#today">اليوم</a><a href="#staff">العاملين</a><a href="#cards">الكروت</a><a href="#report">التقرير</a><a href="#ai">🤖 المساعد</a><a href="#payroll" class="adm">المرتبات</a><a href="#policy" class="adm">سياسة المرتبات</a><a href="#transfer" class="adm">التحويل</a><a href="#left">المقالين</a><a href="#settings">الإعدادات</a></nav><span id="net">…</span><span id="who"></span><button id="langBtn" style="min-height:34px;padding:2px 12px;font-size:13px">EN</button></header>
 <main>
 <section id="v-scan">
  <div class="scan">
@@ -165,6 +170,15 @@ body:not(.admin) .adm{display:none!important}
   <div class="box" style="margin:0"><h3>عمال الحياكة (<span id="swN">0</span>)</h3><div class="prev" id="swList"></div></div>
  </div>
 </section>
+<section id="v-ai">
+ <h2>🤖 المساعد الذكي</h2><p class="sub" id="aiSub">اسألي أي سؤال عن الحضور والغياب والتأخير، أو اطلبي تقرير أو تنبيهات. المساعد بيقرا بيانات الفترة اللي تختاريها.</p>
+ <div id="aiOff" class="alert" hidden><b>المساعد مش متفعّل لسه.</b> المدير لازم يحط «مفتاح Gemini» من الإعدادات (مجاني).</div>
+ <div class="tools"><div><label>الفترة</label><select id="aiRange" style="width:210px"><option value="period">فترة المرتب الحالية</option><option value="prev">فترة المرتب اللي فاتت</option><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوم</option></select></div>
+  <button id="aiReport" class="pri">📊 تقرير الفترة</button><button id="aiAlerts">⚠ تنبيهات ذكية</button><button id="aiClear">🧹 مسح المحادثة</button></div>
+ <div class="chips" id="aiChips"></div>
+ <div class="ailog" id="aiLog"></div>
+ <form id="aiForm" class="row"><input id="aiQ" placeholder="اكتبي سؤالك… مثلاً: مين اتأخر أكتر من 3 مرات؟" style="flex:4"><button class="pri" id="aiSend">إرسال</button></form>
+</section>
 <section id="v-payroll">
  <h2>المرتبات</h2><p class="sub">الحساب ماشي على <a href="#policy">سياسة المرتبات</a>. خانة «إذن» والبنود الإضافية تقدري تعدّليها لكل عامل، والحفظ بيحصل لوحده.</p>
  <div class="tools"><div><label>الشهر</label><input id="pm" type="month" style="width:180px"></div><button id="prun" class="pri">احسب</button><button id="pcsv">⬇ تنزيل Excel</button></div>
@@ -186,6 +200,10 @@ body:not(.admin) .adm{display:none!important}
    <div class="row" style="margin-top:10px"><button id="mpSave">💾 تغيير كلمة السر</button></div></div>
    <div class="row" style="margin-top:10px"><button id="logout2">🚪 تسجيل خروج</button></div></div>
  </div>
+ <div class="box adm"><h3>🤖 مفتاح Gemini (للمساعد الذكي — مجاني)</h3>
+  <p class="sub" style="margin:0 0 8px">ادخلي بحساب Google على <b dir="ltr">aistudio.google.com/apikey</b> واضغطي <b>Create API key</b>، وانسخي المفتاح وحطيه هنا. المفتاح بيتحفظ في السيرفر بس، ومحدش بيشوفه.</p>
+  <div class="row" style="max-width:640px"><input id="aiKey" type="password" dir="ltr" placeholder="AQ… أو AIza…" style="flex:3"><button id="aiKeySave" class="pri">💾 حفظ المفتاح</button></div>
+  <p class="sub" id="aiKeySt" style="margin:8px 0 0"></p></div>
  <div class="box adm"><h3>👥 المستخدمين</h3>
   <p class="sub" style="margin:0 0 8px"><b>مدير</b>: بيشوف كل حاجة ومعاها المرتبات وإدارة المستخدمين. <b>مستخدم</b>: بيسجل حضور وانصراف ويشوف كل حاجة ما عدا المرتبات.</p>
   <div class="scroll"><table class="ulist"><thead><tr><th>اسم المستخدم</th><th>الاسم</th><th>الصلاحية</th><th>الحالة</th><th></th></tr></thead><tbody id="ubody"></tbody></table></div>
@@ -2562,6 +2580,26 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const TR_PAIRS=[
+["اسألي أي سؤال عن الحضور والغياب والتأخير، أو اطلبي تقرير أو تنبيهات. المساعد بيقرا بيانات الفترة اللي تختاريها.","Ask anything about attendance, absence and lateness, or request a report or alerts. The assistant reads the period you choose."],
+["ادخلي بحساب Google على","Sign in with Google at"],
+["واضغطي","and press"],
+["وانسخي المفتاح وحطيه هنا. المفتاح بيتحفظ في السيرفر بس، ومحدش بيشوفه.","then copy the key here. It's stored on the server only; nobody can see it."],
+["المدير لازم يحط «مفتاح Gemini» من الإعدادات (مجاني).","An admin must add a “Gemini key” in Settings (free)."],
+["مفتاح Gemini (للمساعد الذكي — مجاني)","Gemini key (for the AI assistant — free)"],
+["اكتبي سؤالك… مثلاً: مين اتأخر أكتر من 3 مرات؟","Type your question… e.g. who was late more than 3 times?"],
+["المساعد مش متفعّل لسه.","The assistant is not enabled yet."],
+["فترة المرتب الحالية","Current payroll period"],
+["فترة المرتب اللي فاتت","Previous payroll period"],
+["المساعد الذكي","AI assistant"],
+["تقرير الفترة","Period report"],
+["تنبيهات ذكية","Smart alerts"],
+["مسح المحادثة","Clear chat"],
+["حفظ المفتاح","Save key"],
+["آخر 30 يوم","Last 30 days"],
+["آخر 7 أيام","Last 7 days"],
+["الفترة","Period"],
+["المساعد","Assistant"],
+["إرسال","Send"],
 ["العامل المحوّل بيفضل ظاهر وبيسجل حضور عادي، بس مالوش مرتب تدريب عن شهر المرتب اللي اتحوّل فيه ولا اللي بعده.","Transferred workers stay visible and keep checking in, but get no training salary for the payroll month they were transferred in, or after."],
 ["العامل اللي يتحوّل لحياكة في أي يوم من الفترة مالوش مرتب تدريب عن الفترة دي.","A worker transferred to sewing on any day of the period gets no training salary for that period."],
 ["الشهر بيبدأ يوم (والنهاية اليوم اللي قبله في الشهر اللي بعده)","Payroll month starts on day (ends the day before, next month)"],
@@ -2932,6 +2970,7 @@ const sorted=()=>[...staff].sort((a,b)=>a.code.localeCompare(b.code,'en',{numeri
 const saveStaff=()=>put('staff',staff), saveDay=k=>put('day:'+k,days[k]);
 /* ---------- online (Google Sheet) ---------- */
 const LS={get:k=>{try{return localStorage.getItem(k)||''}catch(_){return''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}}};
+let aiOn=null;
 let API=LS.get('att_api2')||'https://script.google.com/macros/s/AKfycbzbnonb3c5yGzrcBnEj9fBGrmFWsZ0tnrxATOvnG2C5IbKFKRb1Vp90iVz9AB07O3X_/exec',KEY=LS.get('att_key')||'BnhfAflyBYibiYln',TOKEN=LS.get('att_token'),ME=(()=>{try{return JSON.parse(LS.get('att_me')||'null')}catch(_){return null}})(),isAdmin=false,lastSync=0,staffVer=0,outbox=[],syncing=false;
 function setAdmin(a){isAdmin=!!a;document.body.classList.toggle('admin',isAdmin);if(!isAdmin&&location.hash==='#payroll')location.hash='#scan'}
 function setNet(s,msg){const n=$('#net');n.className=s;n.textContent=msg+(outbox.length?` · ${outbox.length} مستني`:'')}
@@ -2939,7 +2978,7 @@ async function api(action,data={}){if(!API||!KEY){const e=new Error('noapi');e.c
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
  let j;try{const r=await fetch(API,{method:'POST',body:JSON.stringify({...data,action,key:KEY,token:TOKEN||''}),signal:ctl.signal,redirect:'follow'});j=await r.json()}
  catch(err){const e=new Error('net');e.code='net';throw e}finally{clearTimeout(tm)}
- if('admin' in j)setAdmin(j.admin);
+ if('admin' in j)setAdmin(j.admin);if('ai' in j)aiOn=!!j.ai;
  if(j.err==='auth'){logout(true)}
  if(!j.ok){const e=new Error(j.err||'err');e.code=j.err||'err';throw e}return j}
 const normS=s=>({...s,code:String(s.code).trim(),name:String(s.name||'').trim(),nid:String(s.nid||''),hire:String(s.hire||'').slice(0,10),left:String(s.left||'').slice(0,10),left_reason:String(s.left_reason||''),grp:String(s.grp||''),moved:String(s.moved||'').slice(0,10),photo:String(s.photo||'')});
@@ -2963,9 +3002,9 @@ async function sync(full,from){
 const photo=(e,cls,extra='')=>e&&e.photo?`<img class="${cls}" ${extra} src="${esc(e.photo)}" alt="">`:`<span class="${cls}" ${extra}>${esc((e?.name||'?').trim()[0])}</span>`;
 
 /* ---------- views ---------- */
-const views=['scan','today','staff','cards','report','payroll','policy','transfer','left','settings'];
+const views=['scan','today','staff','cards','report','ai','payroll','policy','transfer','left','settings'];
 function route(){let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'scan';if(['payroll','policy','transfer'].includes(v)&&!isAdmin){v='scan';history.replaceState(null,'',location.pathname+'#scan')}views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));if(v!=='scan')stopCam();if(v==='cards')renderCards();if(v==='settings')renderSettings();if(v==='left')renderLeft();if(v==='policy')renderPolicy();if(v==='transfer')renderTransfer();if(v==='payroll')runPayroll()}
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));if(v!=='scan')stopCam();if(v==='cards')renderCards();if(v==='settings')renderSettings();if(v==='left')renderLeft();if(v==='policy')renderPolicy();if(v==='ai')renderAi();if(v==='transfer')renderTransfer();if(v==='payroll')runPayroll()}
 addEventListener('hashchange',route);
 function late(r){if(!r?.in)return false;const[h,m]=(cfg.start||'08:00').split(':').map(Number);const d=new Date(r.in);return d.getHours()*60+d.getMinutes()>h*60+m+(+cfg.grace||0)}
 let tf='all';
@@ -3222,6 +3261,55 @@ $('#bk').onclick=()=>download(`نسخة-حضور-${dkey(new Date())}.json`,new B
 
 const loadCfg=()=>{$('#wstart').value=cfg.start||'08:00';$('#grace').value=cfg.grace??10};
 
+/* ---------- AI assistant ---------- */
+let aiHist=[],aiBusy=false;
+function aiMd(s){return esc(s).split('\n').map(l=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');if(/^\s*#{1,4}\s+/.test(l))return'<h4>'+l.replace(/^\s*#{1,4}\s+/,'')+'</h4>';if(/^\s*[-*•]\s+/.test(l))return'<span class="li">• '+l.replace(/^\s*[-*•]\s+/,'')+'</span>';return l?l+'<br>':'<br>'}).join('')}
+function renderAi(){$('#aiOff').hidden=aiOn!==false;
+ const Q=[L('مين غايب النهارده؟','Who is absent today?'),L('مين اتأخر أكتر الفترة دي؟','Who was late the most this period?'),L('مين غاب أكتر من يومين؟','Who was absent more than 2 days?'),L('مين مابيسجلش انصراف؟','Who doesn\'t check out?'),L('مين أكتر الناس التزاماً؟','Who is the most committed?')];
+ if(isAdmin)Q.push(L('إجمالي المرتبات والخصومات كام؟','What are total salaries and deductions?'),L('مين اتخصم منه الانتظام كله؟','Who lost the full bonus?'));
+ $('#aiChips').innerHTML=Q.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+ drawAi()}
+function drawAi(){$('#aiLog').innerHTML=aiHist.map(h=>`<div class="msg ${h.role==='model'?'m':'u'}">${h.role==='model'?aiMd(h.text)+(h.model?`<span class="mdl">Gemini · ${esc(h.model)}</span>`:''):esc(h.show||h.text)}</div>`).join('')+(aiBusy?`<div class="msg m wait">${L('بيفكر…','Thinking…')}</div>`:'');
+ const l=$('#aiLog').lastElementChild;if(l)l.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function aiRange(){const v=$('#aiRange').value,today=dkey(new Date());
+ if(v==='period'||v==='prev'){const n=new Date(),sd=+pol().startDay||1;let mm=sd>1&&n.getDate()>=sd?new Date(n.getFullYear(),n.getMonth()+1,1):new Date(n.getFullYear(),n.getMonth(),1);if(v==='prev')mm=new Date(mm.getFullYear(),mm.getMonth()-1,1);
+  const m=dkey(mm).slice(0,7),p=period(m);return{s:p.start,e:p.end<today?p.end:today,pe:p.end,m}}
+ const d=new Date();d.setDate(d.getDate()-(+v-1));return{s:dkey(d),e:today}}
+async function aiCtx(){const R0=aiRange();const n=new Date();if(R0.s<dkey(new Date(n.getFullYear(),n.getMonth()-2,1)))await sync(true,R0.s);
+ const {s,e}=R0,today=dkey(new Date());const wd=Object.keys(days).filter(k=>k>=s&&k<=e&&Object.values(days[k]||{}).some(r=>r&&r.in)).sort();
+ const P=pol(),out=[];
+ out.push(`النهارده: ${today} الساعة ${hm(Date.now())}`);
+ out.push(`الفترة: من ${s} لحد ${e}${R0.pe&&R0.pe!==e?` (الفترة بتخلص ${R0.pe})`:''} — أيام شغل اتسجل فيها حضور: ${wd.length} (${wd.join(', ')})`);
+ out.push(`ميعاد بداية الشغل ${cfg.start||'08:00'} وسماح التأخير ${cfg.grace??10} دقيقة.`);
+ if(isAdmin)out.push(`سياسة المرتبات: الأساسي الافتراضي ${P.basic}، الانتظام ${P.bonus}، أجر اليوم = الأساسي ÷ ${P.days}، ${P.absDeduct?'الغياب بيتخصم من الأساسي':'الغياب مش بيتخصم من الأساسي'}، غياب ${P.half} يوم = نص الانتظام، ${P.full} يوم = الانتظام كله، خصم التأخير ${P.late} جنيه للمرة، الشهر بيبدأ يوم ${P.startDay}. البنود: ${items().filter(i=>i.active!==false).map(i=>`${i.name} (${i.type==='ded'?'خصم':'إضافة'} ${i.mode} ${i.amount})`).join('، ')||'مفيش'}.`);
+ out.push('العاملين (كود | الاسم | المجموعة | التعيين | حالة النهارده | أيام حضور | غياب (التواريخ) | إجازة | تأخير (التواريخ والوقت) | متوسط الحضور | متوسط الانصراف | أيام من غير انصراف):');
+ const T=days[today]||{};
+ for(const x of sorted()){if(x.left&&x.left<s)continue;if(x.hire&&x.hire>e)continue;
+  const mine=wd.filter(k=>(!x.hire||k>=x.hire)&&(!x.left||k<=x.left));let pr=[],ab=[],lv=[],lt=[],noOut=0,ins=[],outs=[];
+  for(const k of mine){const r=days[k][x.code];if(r?.in){pr.push(k);const d=new Date(r.in);ins.push(d.getHours()*60+d.getMinutes());if(r.out){const o=new Date(r.out);outs.push(o.getHours()*60+o.getMinutes())}else if(k<today)noOut++;if(late(r))lt.push(k.slice(5)+' '+toT(r.in))}else if(r?.leave)lv.push(k.slice(5));else ab.push(k.slice(5))}
+  const avg=a=>a.length?pad(Math.floor(a.reduce((p,c)=>p+c,0)/a.length/60))+':'+pad(Math.round(a.reduce((p,c)=>p+c,0)/a.length%60)):'-';
+  const st=x.left?'مقال':(T[x.code]?.in?(T[x.code].out?'حضر وانصرف':'موجود'):T[x.code]?.leave?'إجازة':'مجاش');
+  out.push(`${x.code} | ${x.name} | ${isSew(x)?'حياكة من '+x.moved:'تدريب'}${x.left?' | مقال '+x.left+' ('+(x.left_reason||'')+')':''} | ${x.hire||'-'} | ${st} | ${pr.length} | ${ab.length}${ab.length?' ('+ab.join('، ')+')':''} | ${lv.length} | ${lt.length}${lt.length?' ('+lt.join('، ')+')':''} | ${avg(ins)} | ${avg(outs)} | ${noOut}`)}
+ if(isAdmin&&R0.m){const old=$('#pm').value;$('#pm').value=R0.m;try{if(runPayroll()){out.push(`مرتبات فترة ${R0.m} (من ${s}) — كود | الاسم | الأساسي | خصم الغياب | الانتظام | خصم الانتظام | خصم التأخير | إضافات | خصومات بنود | الصافي:`);
+   for(const x of pay)out.push(x.zero?`${x.e.code} | ${x.e.name} | محوّل لحياكة — بدون مرتب`:`${x.e.code} | ${x.e.name} | ${x.b} | ${x.absD} | ${x.r} | ${x.ded} | ${x.lateD} | ${r2(x.add)} | ${r2(x.sub)} | ${x.net}`);
+   out.push(`إجمالي الصافي: ${r2(pay.reduce((a,x)=>a+x.net,0))}`)}}finally{$('#pm').value=old}}
+ return out.join('\n')}
+async function aiAsk(q,show){if(aiBusy||!q.trim())return;if(aiOn===false){renderAi();toast(L('المساعد مش متفعّل.','Assistant is not enabled.'));return}
+ aiBusy=true;aiHist.push({role:'user',text:q,show});drawAi();
+ try{const context=await aiCtx();const j=await api('ai',{question:q,context,history:aiHist.slice(0,-1).slice(-8).map(h=>({role:h.role,text:h.text})),lang:LANG});aiHist.push({role:'model',text:j.text,model:j.model})}
+ catch(e){const M={nokey:L('المساعد مش متفعّل — المدير يحط مفتاح Gemini من الإعدادات.','Not enabled — admin must add a Gemini key in Settings.'),badkey:L('مفتاح Gemini غلط أو اتلغى.','The Gemini key is wrong or revoked.'),limit:L('الحد المجاني خلص مؤقتاً — جربي تاني بعد دقيقة.','Free limit reached — try again in a minute.'),net:L('مفيش نت.','No internet.')};
+  aiHist.push({role:'model',text:'⚠ '+(M[e.code]||L('حصلت مشكلة: ','Problem: ')+e.message)})}
+ finally{aiBusy=false;drawAi()}}
+$('#aiForm').onsubmit=ev=>{ev.preventDefault();const q=$('#aiQ').value;$('#aiQ').value='';aiAsk(q)};
+$('#aiChips').onclick=ev=>{const b=ev.target.closest('[data-q]');if(b)aiAsk(b.dataset.q)};
+$('#aiReport').onclick=()=>aiAsk(L('اكتب تقرير منظم عن الفترة دي: ملخص الأرقام (الحضور والغياب والتأخير)، أكتر الناس غياباً وأكتر الناس تأخيراً، الأكتر التزاماً، الناس اللي مابتسجلش انصراف','Write an organized report for this period: key numbers (attendance, absence, lateness), most absent and most late employees, the most committed, people who don\'t check out')+(isAdmin?L('، وملخص المرتبات والخصومات والإجمالي',', and a payroll summary with deductions and totals'):'')+L('، وفي الآخر ملاحظات ونصايح عملية للإدارة.',', and end with practical notes and advice for management.'),L('📊 تقرير الفترة','📊 Period report'));
+$('#aiAlerts').onclick=()=>aiAsk(L('طلّعلي تنبيهات بالحاجات غير الطبيعية في البيانات: غياب متكرر أو أيام متتالية، تأخير متكرر، ناس مابتسجلش انصراف، حد غيابه أو تأخيره زاد في آخر الفترة عن أولها، وحد مجاش النهارده من غير إجازة. رتّبها من الأهم للأقل، ولكل تنبيه اقترح إجراء.','List alerts for anything unusual in the data: repeated or consecutive absences, repeated lateness, missing check-outs, people whose absence or lateness increased toward the end of the period, and anyone absent today without leave. Order by importance and suggest an action for each.'),L('⚠ تنبيهات ذكية','⚠ Smart alerts'));
+$('#aiClear').onclick=()=>{aiHist=[];drawAi()};
+$('#aiKeySave').onclick=async()=>{const k=$('#aiKey').value.trim();if(!k){toast(L('اكتبي المفتاح.','Enter the key.'));return}
+ try{const j=await api('setAiKey',{aiKey:k});aiOn=!!j.ai;$('#aiKey').value='';$('#aiKeySt').textContent=L('✅ اتحفظ — جربي المساعد دلوقتي.','✅ Saved — try the assistant now.');
+  try{const t=await api('ai',{question:'قول كلمة واحدة: تمام',context:'',lang:LANG});$('#aiKeySt').textContent=L('✅ المفتاح شغال — المساعد جاهز.','✅ Key works — assistant ready.')}catch(e){$('#aiKeySt').textContent=e.code==='badkey'?L('❌ المفتاح غلط.','❌ Wrong key.'):L('⚠ اتحفظ بس التجربة فشلت: ','⚠ Saved but test failed: ')+e.code}}
+ catch(e){toast(e.code==='net'?L('لازم نت.','Internet needed.'):e.message)}};
+
 /* ---------- policy ---------- */
 let polItems=[];
 const MODE={fixed:'مبلغ ثابت في الشهر',perDay:'مبلغ × أيام الحضور',pct:'نسبة % من الأساسي'};
@@ -3272,7 +3360,7 @@ $('#lq').oninput=renderLeft;$('#lbody').onclick=ev=>{const b=ev.target.closest('
 const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 const devLink=()=>location.origin+location.pathname+'#cfg='+b64(JSON.stringify({u:API,k:KEY}));
-function renderSettings(){$('#sUrl').value=API;$('#sKey').value=KEY;$('#meLine').textContent=ME?`داخلة باسم: ${ME.name||ME.user} (${ME.user}) — ${isAdmin?'مدير':'مستخدم'}`:'';$('#myPassBox').hidden=!ME;loadUsers();
+function renderSettings(){$('#sUrl').value=API;$('#sKey').value=KEY;$('#meLine').textContent=ME?`داخلة باسم: ${ME.name||ME.user} (${ME.user}) — ${isAdmin?'مدير':'مستخدم'}`:'';$('#myPassBox').hidden=!ME;$('#aiKeySt').textContent=aiOn?L('✅ المساعد متفعّل.','✅ Assistant enabled.'):aiOn===false?L('المساعد مش متفعّل لسه.','Assistant not enabled yet.'):'';loadUsers();
  $('#sStat').textContent=!API?'لسه مش متوصل. حطي لينك السيرفر والمفتاح.':$('#net').textContent;
  if(isAdmin&&API){try{const q=qrcode(0,'L');q.addData(devLink());q.make();$('#linkQr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(_){}}}
 $('#sConn').onclick=async()=>{API=$('#sUrl').value.trim();KEY=$('#sKey').value.trim();LS.set('att_api2',API);LS.set('att_key',KEY);
